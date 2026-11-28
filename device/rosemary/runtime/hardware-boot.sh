@@ -52,6 +52,8 @@ sh "$home/camera-bringup.sh" </dev/null; echo "camera_rc=$?"
 sh "$home/torch-bringup.sh" </dev/null; echo "torch_rc=$?"
 sh "$home/vibrator-bringup.sh" </dev/null; echo "vibrator_rc=$?"
 sh "$home/apps-bringup.sh" </dev/null; echo "apps_rc=$?"
+# on copies of the NV partitions, it refuses if a real one is writable (owner, 2026-11-29)
+sh "$home/modem-bringup.sh" </dev/null; echo "modem_rc=$?"
 systemctl reset-failed pj-autosleep 2>/dev/null
 systemd-run -q --unit=pj-autosleep --collect python3 -u "$home/autosleep.py"; echo "autosleep_rc=$?"
 echo "sensors_rc=$sensors audio_rc=$audio"

@@ -2,7 +2,7 @@
 # Modem on COPIES of the NV partitions (root). Owner allowed it on 2026-11-28.
 # The modem writes to nvdata and protect1/2, which hold the IMEI: it gets copies
 # in RAM; the partitions stay read-only and are never mounted. All it writes is
-# lost at reboot. Not started at boot. Usage: modem-bringup.sh [files|md|ril]
+# lost at reboot. Run by hardware-boot.sh. Usage: modem-bringup.sh [files|md|ril]
 set -u
 export LC_ALL=C
 step=${1:-ril}
