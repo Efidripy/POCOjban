@@ -166,6 +166,21 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 Решение: в копию `/usr/share/apparmor/hardware/graphics.d` добавлен файл со строкой `/dev/ashmem rw,`, копия смонтирована поверх, click-профили перезагружены `apparmor_parser -r --skip-cache`. **Это расширяет песочницу всех приложений** — решайте осознанно.
 
+### Модем (GSM) — [modem-bringup.sh](../device/rosemary/runtime/modem-bringup.sh)
+
+Запускается вручную (`sudo sh modem-bringup.sh [files|md|ril]`), не при загрузке. Модем пишет в `nvdata` и `protect1/2`, где лежит IMEI, поэтому настоящие разделы ему не даются: они защищены от записи (`blockdev --getro` = 1, иначе скрипт отказывается работать), не монтируются, а в контейнере нет блочных устройств. Всё, что модем записал, пропадает при перезагрузке. **Сделайте резервную копию заводских разделов до любых опытов.**
+
+1. Раздел читается `dd` в образ в `/run`, образ монтируется `ro,noload`, файлы переносятся `tar` в `tmpfs` внутри контейнера (`/mnt/vendor/nvdata`, `protect_f`, `protect_s`), образ удаляется.
+2. Копиям назначается группа `1000` и `g+rwX`: `lxc-attach` даёт процессу только одну группу, а файлы принадлежат то `system`, то `radio`. Без этого `assert` в `nvram_drval_fat.c`, строка 940.
+3. `otp`, `md1img_a`, `para` кладутся обычными файлами в `/dev/block/<имя настоящего устройства, например sdcNN>` со ссылками `/dev/block/by-name/*`: библиотека OTP берёт имя цели ссылки и ищет его в `/sys/block`.
+4. Узлы `/dev/ccci*`, `/dev/ttyC*` разрешаются в cgroup контейнера.
+5. `setprop ro.miui.build.region global` (на этой прошивке `ro.product.mod_device=rosemary_p_global`): модем спрашивает это MIUI-свойство и без него падает с `assert` в `custom_nvram_sec.c`, строка 1634. Для других регионов значение будет другим.
+6. Запуск: `nvram_daemon`, HAL `nvram@1.1`, `ccci_mdinit 0`, `ccci_rpcd 0`; готовность это `md1:4` в `/sys/kernel/ccci/boot`, проверяется повторно через 10 с.
+7. Каталог `/dev/radio` (на Android его создаёт init), затем `gsm0710muxd -s /dev/ttyC0 -f 512 -n 8 -m basic` и `mtkfusionrild -l libmtk-ril.so`.
+8. `ofono`: Ubuntu Touch по умолчанию берёт старый плагин `ril`. Нужен `ofono-binder-plugin` (с расширением `mtk`): drop-in в `/run/systemd/system/ofono.service.d` и `binder.conf` с `ExpectSlots = slot1,slot2`, наложенный на `/etc/ofono` в пространстве имён PID 1 (`nsenter -t 1 -m`).
+
+Проверено после чистой перезагрузки: два модема в `ofono`, IMEI читается (контрольная сумма сходится), поиск сетей находит операторов, семь заводских разделов не изменились. **Не проверены** регистрация в сети, звонки, SMS и мобильный интернет: активной SIM в телефоне не было.
+
 ### Загрузка и USB
 
 - [boot-trim.sh](../device/rosemary/runtime/boot-trim.sh) `apply|undo`: маскирует `biometryd` и `serial-getty@ttyS0`, откладывает Bluetooth и локацию до готовности их HAL.

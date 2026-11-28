@@ -37,6 +37,7 @@
 !/device/rosemary/runtime/hardware-boot.sh
 !/device/rosemary/runtime/pocojban-hardware.service
 !/device/rosemary/runtime/sensors-bringup.sh
+!/device/rosemary/runtime/modem-bringup.sh
 !/device/rosemary/runtime/audio-bringup.sh
 !/device/rosemary/runtime/bt-bringup.sh
 !/device/rosemary/runtime/gps-bringup.sh

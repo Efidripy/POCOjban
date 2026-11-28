@@ -19,6 +19,7 @@ PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "hardware-boot.sh",
     "pocojban-hardware.service",
     "sensors-bringup.sh",
+    "modem-bringup.sh",
     "audio-bringup.sh",
     "bt-bringup.sh",
     "gps-bringup.sh",
