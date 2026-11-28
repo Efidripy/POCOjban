@@ -12,7 +12,50 @@ PUBLIC_FILES = {
     "docs/ARCHITECTURE.md", "docs/HARDWARE.md", "docs/ROADMAP.md", "docs/LESSONS.md",
     "docs/HANDOFF.md", "docs/SOURCES.md", "docs/PUBLICATION.md",
     "tools/check_publication.py", ".github/workflows/publication.yml",
+    "docs/HOWTO-HARDWARE.md",
+    "device/rosemary/bluetooth/build-modules.sh", "device/rosemary/bluetooth/no-sync-train.patch",
 }
+PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
+    "hardware-boot.sh",
+    "pocojban-hardware.service",
+    "sensors-bringup.sh",
+    "audio-bringup.sh",
+    "bt-bringup.sh",
+    "gps-bringup.sh",
+    "media-bringup.sh",
+    "camera-bringup.sh",
+    "camera-check.sh",
+    "torch-bringup.sh",
+    "torch-bridge.py",
+    "vibrator-bringup.sh",
+    "apps-bringup.sh",
+    "autosleep.py",
+    "drain-log.py",
+    "sensor-check.sh",
+    "gps-check.sh",
+    "aa-label-service.py",
+    "pocojban-aa-label.service",
+    "media-hub-aa-label.conf",
+    "micshm-buffer.py",
+    "patch-audioclient.py",
+    "patch-powerhal.py",
+    "mp4-tracks.py",
+    "core-backtrace.py",
+    "boot-trim.sh",
+    "early-adb.sh",
+    "pocojban-early-adb.service",
+    "adb-replug.sh",
+    "pocojban-adb-replug.service",
+    "fuelgauged-service.sh",
+    "pocojban-fuelgauge.service",
+)}
+
+# Scripts that run on the phone, and the guide to them, name paths on the phone.
+# For these only workstation paths are rejected.
+DEVICE_PATH = re.compile(
+    r"\b[A-Za-z]:[\\/]|/mnt/[a-z]/|/U[s]ers/|/h[o]me/(?!phablet\b)[a-z]|\\{2}[A-Za-z0-9_.-]+\\|file:[/]{2}",
+    re.IGNORECASE,
+)
 
 PATTERNS = {
     "host-path": re.compile(
@@ -65,7 +108,10 @@ def validate():
             continue
         if b"\0" in raw:
             errors.append(f"Binary content: {path}")
+        on_device = path.startswith("device/") or path == "docs/HOWTO-HARDWARE.md"
         for label, pattern in PATTERNS.items():
+            if label == "host-path" and on_device:
+                pattern = DEVICE_PATH
             if pattern.search(text):
                 errors.append(f"Rejected {label}: {path}")
         if not path.endswith(".md"):

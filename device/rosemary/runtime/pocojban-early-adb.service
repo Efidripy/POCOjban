@@ -1,0 +1,13 @@
+[Unit]
+Description=POCOjban early USB ADB
+After=lxc-android-config.service lxc@android.service
+Wants=lxc-android-config.service
+
+[Service]
+# simple: nothing at boot should wait for the USB bring-up
+Type=simple
+RemainAfterExit=yes
+ExecStart=/bin/sh /userdata/system-data/pocojban-early-adb/early-adb.sh
+
+[Install]
+WantedBy=multi-user.target

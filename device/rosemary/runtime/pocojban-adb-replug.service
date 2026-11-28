@@ -1,0 +1,9 @@
+[Unit]
+Description=POCOjban: revive ADB after a USB replug
+
+[Service]
+ExecStart=/bin/sh /userdata/system-data/pocojban-early-adb/adb-replug.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

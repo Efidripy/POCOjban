@@ -1,0 +1,17 @@
+[Unit]
+Description=POCOjban sensor and audio bring-up
+After=lxc-android-config.service lxc@android.service
+Wants=lxc-android-config.service
+StartLimitIntervalSec=1800
+StartLimitBurst=2
+
+[Service]
+# simple, not oneshot: the user session this waits for must not wait for us
+Type=simple
+RemainAfterExit=yes
+ExecStart=/bin/sh /userdata/system-data/pocojban-hardware/hardware-boot.sh
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

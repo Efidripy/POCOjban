@@ -1,0 +1,8 @@
+[Unit]
+Description=AppArmor labels for media-hub (the kernel has no D-Bus mediation)
+
+[Service]
+Type=dbus
+BusName=com.pocojban.AppArmorLabel
+ExecStart=/usr/bin/python3 -I /userdata/system-data/pocojban-hardware/aa-label-service.py
+Restart=on-failure

@@ -1,0 +1,17 @@
+[Unit]
+Description=POCOjban stock fuelgauged in the android container
+After=lxc-android-config.service lxc@android.service
+Wants=lxc-android-config.service
+StartLimitIntervalSec=900
+StartLimitBurst=3
+
+[Service]
+Type=exec
+ExecStart=/bin/sh /userdata/system-data/pocojban-fuelgauge/fuelgauged-service.sh
+ExecStopPost=/bin/sh /userdata/system-data/pocojban-fuelgauge/fuelgauged-service.sh stop
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+The MT6785 controller advertises Synchronization Train but answers
+Read Synchronization Train Parameters with Unknown HCI Command, which
+aborts hci0 initialisation.
+
+--- a/hci_core.c
++++ b/hci_core.c
+@@ -826,6 +826,2 @@
+ 
+-	/* Check for Synchronization Train support */
+-	if (lmp_sync_train_capable(hdev))
+-		hci_req_add(req, HCI_OP_READ_SYNC_TRAIN_PARAMS, 0, NULL);
+-
+ 	/* Enable Secure Connections if supported and configured */
