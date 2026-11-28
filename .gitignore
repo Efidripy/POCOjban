@@ -1,0 +1,26 @@
+# Deny by default. Every public file must be named explicitly.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/docs/
+/docs/*
+!/docs/STATUS.md
+!/docs/GETTING-STARTED.md
+!/docs/ARCHITECTURE.md
+!/docs/ROADMAP.md
+!/docs/LESSONS.md
+!/docs/HANDOFF.md
+!/docs/SOURCES.md
+!/docs/PUBLICATION.md
+!/tools/
+/tools/*
+!/tools/check_publication.py
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/publication.yml
