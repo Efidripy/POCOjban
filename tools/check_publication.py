@@ -20,6 +20,7 @@ PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "pocojban-hardware.service",
     "sensors-bringup.sh",
     "modem-bringup.sh",
+    "patch-tinyalsa.py",
     "audio-bringup.sh",
     "bt-bringup.sh",
     "gps-bringup.sh",

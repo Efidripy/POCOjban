@@ -24,6 +24,15 @@ host() { nsenter -t 1 -m -- "$@"; }
 host umount $xml 2>/dev/null
 host sh -c "sed 's/<library name=\"misound\"\/>/<library name=\"mtk_bessound\"\/>/' $xml > /run/pocojban-aurisys.xml &&
     chmod 644 /run/pocojban-aurisys.xml && mount --bind /run/pocojban-aurisys.xml $xml" || exit 1
+# Voice calls were silent: in this 64-bit PulseAudio the HAL's stop_threshold -1
+# reached the kernel as 4294967295 and the call PCM would not start.
+tiny=/android/apex/com.android.vndk.v31/lib64/libtinyalsa.so
+# next to this script: /run is noexec, a library mapped from there kills PulseAudio
+fixed=${0%/*}/libtinyalsa-patched.so
+host umount $tiny 2>/dev/null
+host python3 "${0%/*}/patch-tinyalsa.py" $tiny $fixed &&
+    chmod 644 $fixed && host mount --bind $fixed $tiny ||
+    echo tinyalsa-patch-failed
 chmod 666 /dev/ashmem
 chmod 644 /android/linkerconfig/ld.config.txt
 chmod 444 /run/pocojban-probe/property-source/properties/*
