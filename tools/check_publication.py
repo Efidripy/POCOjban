@@ -21,6 +21,7 @@ PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "sensors-bringup.sh",
     "modem-bringup.sh",
     "patch-tinyalsa.py",
+    "patch-audio-device.py",
     "audio-bringup.sh",
     "bt-bringup.sh",
     "gps-bringup.sh",

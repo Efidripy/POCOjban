@@ -39,6 +39,7 @@
 !/device/rosemary/runtime/sensors-bringup.sh
 !/device/rosemary/runtime/modem-bringup.sh
 !/device/rosemary/runtime/patch-tinyalsa.py
+!/device/rosemary/runtime/patch-audio-device.py
 !/device/rosemary/runtime/audio-bringup.sh
 !/device/rosemary/runtime/bt-bringup.sh
 !/device/rosemary/runtime/gps-bringup.sh

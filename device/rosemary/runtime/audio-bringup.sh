@@ -33,6 +33,12 @@ host umount $tiny 2>/dev/null
 host python3 "${0%/*}/patch-tinyalsa.py" $tiny $fixed &&
     chmod 644 $fixed && host mount --bind $fixed $tiny ||
     echo tinyalsa-patch-failed
+# Speakerphone was silent: send the modem straight to the DAC in that path too.
+dev=/android/vendor/etc/audio_device.xml
+host umount $dev 2>/dev/null
+host python3 "${0%/*}/patch-audio-device.py" $dev /run/pocojban-audio-device.xml &&
+    chmod 644 /run/pocojban-audio-device.xml && host mount --bind /run/pocojban-audio-device.xml $dev ||
+    echo speakerphone-patch-failed
 chmod 666 /dev/ashmem
 chmod 644 /android/linkerconfig/ld.config.txt
 chmod 444 /run/pocojban-probe/property-source/properties/*
