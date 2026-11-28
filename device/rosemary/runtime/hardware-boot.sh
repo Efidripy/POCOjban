@@ -35,25 +35,32 @@ echo "c 29:0 rwm" > $cg/devices.allow && echo "c 29:0 rwm" > $cg/init/devices.al
 echo 1 > /sys/bus/i2c/devices/0-0038/fts_gesture_mode || echo tap-to-wake-failed
 # Unused by Ubuntu Touch; they cannot open /dev/binder and crash every few seconds.
 inandroid 'stop gpu; stop credstore'
-sh "$home/sensors-bringup.sh" </dev/null; sensors=$?
+run() { sh "$home/$1-bringup.sh" </dev/null; echo "$1_rc=$? at $(cut -d. -f1 /proc/uptime)s"; }
+# Side by side: none of these waits for the user session or for each other, so a
+# slow one no longer delays the rest. The modem is on copies of the NV partitions
+# and refuses to start if a real one is writable (owner, 2026-11-29).
+run modem &
+run apps &
+run vibrator &
+run bt &
+run gps &
+sh "$home/sensors-bringup.sh" </dev/null &
+sensors_job=$!
 wait_for session '[ -S /run/user/32011/bus ] && [ -c /dev/snd/controlC0 ] &&
     su phablet -s /bin/sh -c "XDG_RUNTIME_DIR=/run/user/32011 systemctl --user is-active pulseaudio.socket" </dev/null'
 sleep 5
-sh "$home/audio-bringup.sh" </dev/null; audio=$?
-# last, and not part of the exit status: a retry of this unit would redo audio
-sh "$home/bt-bringup.sh" </dev/null; echo "bt_rc=$?"
-sh "$home/gps-bringup.sh" </dev/null; echo "gps_rc=$?"
-sh "$home/media-bringup.sh" </dev/null; echo "media_rc=$?"
+run torch &
+# In order, not side by side: next to audio-bringup the media-hub restart blocked
+# PulseAudio for 90 s and the camera services fell over (seen 2026-11-29).
+sh "$home/audio-bringup.sh" </dev/null; audio=$?; echo "audio_rc=$audio at $(cut -d. -f1 /proc/uptime)s"
+run media
 # The first photo after power-on hangs and gets the camera HAL killed; later
-# ones work (measured 2026-11-28). Take that first one here (flash off, files
-# deleted) and start the camera services again.
-sh "$home/camera-bringup.sh" </dev/null && sh "$home/camera-check.sh" photo </dev/null >/dev/null
-sh "$home/camera-bringup.sh" </dev/null; echo "camera_rc=$?"
-sh "$home/torch-bringup.sh" </dev/null; echo "torch_rc=$?"
-sh "$home/vibrator-bringup.sh" </dev/null; echo "vibrator_rc=$?"
-sh "$home/apps-bringup.sh" </dev/null; echo "apps_rc=$?"
-# on copies of the NV partitions, it refuses if a real one is writable (owner, 2026-11-29)
-sh "$home/modem-bringup.sh" </dev/null; echo "modem_rc=$?"
+# ones work (measured 2026-11-28). Take that first one here (flash off, nothing
+# on the screen, files deleted) and start the camera services again.
+sh "$home/camera-bringup.sh" </dev/null && PJ_HIDDEN=1 sh "$home/camera-check.sh" photo </dev/null >/dev/null
+run camera
+wait $sensors_job; sensors=$?
+wait # all of the above before autosleep may suspend the phone
 systemctl reset-failed pj-autosleep 2>/dev/null
 systemd-run -q --unit=pj-autosleep --collect python3 -u "$home/autosleep.py"; echo "autosleep_rc=$?"
 echo "sensors_rc=$sensors audio_rc=$audio"

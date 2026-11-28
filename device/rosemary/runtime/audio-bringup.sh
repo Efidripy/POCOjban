@@ -56,7 +56,11 @@ for dl in DL1 DL2 DL3; do
 done
 systemctl stop pj-audiohal 2>/dev/null; pkill -f "^$hal" 2>/dev/null; sleep 1
 systemd-run --unit=pj-audiohal --collect lxc-attach -n android --clear-env -u 1041 -g 1000 -- $hal || exit 1
-sleep 10
+n=0 # wait for the HAL to register, not a fixed pause
+until lxc-attach -n android --clear-env -- /system/bin/sh -c 'lshal 2>/dev/null | grep -q "android.hardware.audio@.*IDevicesFactory/default"'; do
+    n=$((n + 1)); [ "$n" -lt 20 ] || break; sleep 1
+done
+sleep 2
 # Music must go through the deep buffer: the other outputs break up 10-40 times in
 # 3 s here. droid-discover switches the deep buffer off, so load the card directly.
 pa=/etc/pulse/touch.pa
@@ -65,7 +69,11 @@ host sh -c "sed 's/^load-module module-droid-discover .*/load-module module-droi
     chmod 644 /run/pocojban-touch.pa && mount --bind /run/pocojban-touch.pa $pa" || exit 1
 # Do not restart pulseaudio.socket: that stops media-hub, which hangs for 90 s.
 user 'systemctl --user reset-failed pulseaudio.socket pulseaudio.service; systemctl --user start pulseaudio.socket; systemctl --user restart pulseaudio.service'
-sleep 10
+n=0 # wait for the card, not a fixed pause
+until user 'pactl list short sinks' 2>/dev/null | grep -q sink.deep_buffer; do
+    n=$((n + 1)); [ "$n" -lt 20 ] || break; sleep 1
+done
+sleep 1
 user 'pactl set-sink-port sink.primary_output output-speaker; pactl set-default-sink sink.primary_output'
 user 'pactl set-default-sink sink.deep_buffer' || echo no-deep-buffer
 user 'pactl list short sinks'

@@ -11,6 +11,9 @@ for m in ecdh_generic rfkill bluetooth hci_vhci rfcomm bnep hidp; do
     grep -q "^$m " /proc/modules || insmod $modules/$m.ko || exit 1
 done
 
+# the connectivity driver creates the node some time after Android starts
+n=0
+until [ -c /dev/stpbt ]; do n=$((n + 1)); [ "$n" -lt 60 ] || { echo no-stpbt; exit 1; }; sleep 2; done
 ma=$(ls -l /dev/stpbt | awk '{sub(",","",$5); print $5}')
 echo "c $ma:0 rwm" > $cg/devices.allow && echo "c $ma:0 rwm" > $cg/init/devices.allow || exit 1
 # The values wmt_loader and nvram_daemon would set; neither runs here, and the

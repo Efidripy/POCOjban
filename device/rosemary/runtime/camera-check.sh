@@ -5,7 +5,7 @@
 # Prints only events and
 # file sizes; the captured files are deleted, never copied off the phone.
 set -u
-# PJ_CAMERA=N picks another camera
+# PJ_CAMERA=N picks another camera, PJ_HIDDEN=1 shows nothing on the screen
 export LC_ALL=C
 mode=${1:-photo}
 size=${2:-1280x720}
@@ -13,6 +13,7 @@ clips=${3:-1}
 case $clips in [1-9]) ;; *) echo "bad clip count"; exit 2 ;; esac
 camera=${PJ_CAMERA:-0}  # index into QtMultimedia.availableCameras
 case $camera in *[!0-9]*) echo "bad camera index"; exit 2 ;; esac
+[ "${PJ_HIDDEN:-}" = 1 ] && visible=false || visible=true
 case $size in *[!0-9x]*) echo "bad size"; exit 2 ;; esac
 case $mode in photo|video) ;; *) echo "usage: $0 photo|video"; exit 2 ;; esac
 t=$(mktemp -d) && chmod 755 "$t" || exit 1
@@ -24,7 +25,7 @@ import QtQuick 2.4
 import QtQuick.Window 2.2
 import QtMultimedia 5.4
 Window {
-    visible: true; width: 360; height: 640
+    visible: $visible; width: 360; height: 640
     property int step: 0
     Camera {
         id: cam

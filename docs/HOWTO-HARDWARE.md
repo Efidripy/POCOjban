@@ -189,6 +189,8 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 ### Загрузка и USB
 
+Порядок запуска в [hardware-boot.sh](../device/rosemary/runtime/hardware-boot.sh): модем, приложения, вибрация, Bluetooth, GPS, датчики и фонарик поднимаются одновременно сразу после контейнера Android (фонарик после появления сеанса); «звук → видео → камера» идут по очереди: рядом со звуком перезапуск `media-hub` задерживал PulseAudio на 90 с и падали службы камеры. Bluetooth ждёт появления `/dev/stpbt`. Пробный снимок камеры делается с невидимым окном (`PJ_HIDDEN=1`). Замер на трёх перезагрузках: Bluetooth 41–43 с, звук 49–52 с, модем 58–62 с, всё железо 91–97 с (было 205 с).
+
 - [boot-trim.sh](../device/rosemary/runtime/boot-trim.sh) `apply|undo`: маскирует `biometryd` и `serial-getty@ttyS0`, откладывает Bluetooth и локацию до готовности их HAL.
 - [early-adb.sh](../device/rosemary/runtime/early-adb.sh): ADB примерно на 26-й секунде (нужен помощник из базового слоя).
 - [adb-replug.sh](../device/rosemary/runtime/adb-replug.sh): после переподключения кабеля отцепляет UDC, перезапускает `adbd`, подключает обратно.
