@@ -9,7 +9,7 @@ from urllib.parse import unquote
 PUBLIC_FILES = {
     ".gitignore", ".gitattributes", "README.md", "LICENSE", "CONTRIBUTING.md",
     "SECURITY.md", "docs/STATUS.md", "docs/GETTING-STARTED.md",
-    "docs/ARCHITECTURE.md", "docs/ROADMAP.md", "docs/LESSONS.md",
+    "docs/ARCHITECTURE.md", "docs/HARDWARE.md", "docs/ROADMAP.md", "docs/LESSONS.md",
     "docs/HANDOFF.md", "docs/SOURCES.md", "docs/PUBLICATION.md",
     "tools/check_publication.py", ".github/workflows/publication.yml",
 }
