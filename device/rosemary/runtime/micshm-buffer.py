@@ -70,13 +70,19 @@ def main(path):
     state = Backlog()
     writer = select.poll()
     writer.register(fd, select.POLLIN)
+    seen, moved = 0, 0.0
     while True:
         closed = any(event & select.POLLHUP for _, event in writer.poll(0))
         if state.started(waiting(fd), closed):
             print("micshm dropped", drain(fd), "bytes of old sound", flush=True)
             state.level = waiting(fd)
-        # look often only while sound piles up unread
-        time.sleep(0.003 if state.armed and state.level >= BACKLOG else 0.05)
+        # Look often only while sound is piling up unread. Leftovers of the last
+        # recording stay in the pipe for hours and must not keep us spinning.
+        now = time.monotonic()
+        if state.level != seen:
+            seen, moved = state.level, now
+        fast = state.armed and state.level >= BACKLOG and now - moved < 0.5
+        time.sleep(0.003 if fast else 0.05)
 
 
 if __name__ == "__main__":
