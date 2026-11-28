@@ -100,6 +100,10 @@
 - `/sys/class/sensor/*/*cali`: `chmod u+rw` — иначе датчик света молчит.
 - Запуск `android.hardware.sensors@2.0-service.multihal-mediatek` и перезапуск `sensorfwd`.
 
+**Заводская калибровка** (данные конкретного телефона, в репозиторий не кладутся). Сначала сделайте защищённую копию заводских разделов: рядом лежит IMEI, потеря этих данных не восстанавливается. Из **копии** (не монтируя разделы) возьмите `nvcfg:/sensor/*.json`, `qst.json` в `pocojban-hardware/calibration/sensor/`. Скрипт кладёт их в `tmpfs` на `/mnt/vendor/nvcfg/sensor` контейнера.
+
+Приближение (не работает, опыт для продолжения): `persist:/audio/us_cal_v2` это 448 байт текстом `0x.. 0x..`; они пишутся в регулятор ALSA `Ultrasound Calibration Ext Data`, после чего `/sys/elliptic/engine/calibration_v2` перестаёт быть `0xdeadbeef`. Скрипт делает это и передаёт `/dev/elliptic*`, только если положить файл в `calibration/us_cal_v2`. Итог опыта: SCP запускает ультразвук (`mtk_scp_ultra_engine_state_set`), приходит одно событие «далеко», на руку реакции нет.
+
 Проверка: [sensor-check.sh](../device/rosemary/runtime/sensor-check.sh) `10`. Компас калибруется «восьмёркой» только пока работает эта проверка или приложение.
 
 ### Вибрация — [vibrator-bringup.sh](../device/rosemary/runtime/vibrator-bringup.sh)

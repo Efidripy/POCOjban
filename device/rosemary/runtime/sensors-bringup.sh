@@ -10,9 +10,33 @@ cg=/sys/fs/cgroup/devices/system.slice/lxc-android-config.service/pocojban-andro
 # read the linker config and the property files.
 chmod 644 /android/linkerconfig/ld.config.txt
 chmod 444 /run/pocojban-probe/property-source/properties/*
-# /dev/elliptic* (ultrasound proximity) is left out on purpose: it did not follow
-# a hand and stayed "near", which can blank the screen.
-for n in /dev/sensorlist /dev/m_*_misc /dev/hwmsensor /dev/hf_manager; do
+# Factory calibration of this phone, copied once from the NV backup into
+# ./calibration (never committed). No NV partition is mounted or written.
+cal=${0%/*}/calibration
+elliptic=
+if [ -d "$cal/sensor" ]; then
+    # the same tmpfs fuelgauged-service.sh uses in place of the nvcfg partition
+    inandroid 'grep -q " /mnt/vendor/nvcfg tmpfs " /proc/mounts ||
+        { mkdir -p /mnt/vendor/nvcfg && mount -t tmpfs -o mode=0770,uid=1000,gid=1000,size=4m,nosuid,nodev,noexec tmpfs /mnt/vendor/nvcfg; }
+        mkdir -p /mnt/vendor/nvcfg/sensor && chown 1000:1000 /mnt/vendor/nvcfg/sensor' &&
+    for f in "$cal"/sensor/*; do
+        inandroid "cat > /mnt/vendor/nvcfg/sensor/${f##*/} && chown 1000:1000 /mnt/vendor/nvcfg/sensor/${f##*/}" < "$f"
+    done || echo sensor-calibration-failed
+fi
+# Ultrasound proximity does NOT work yet: with the factory data it reports "far"
+# and never reacts to a hand; uncalibrated it stayed "near", which can blank the
+# screen. So it stays off unless calibration/us_cal_v2 is put there to try again.
+if [ -f "$cal/us_cal_v2" ]; then
+    # amixer reports "Operation not permitted" although the driver takes the data
+    amixer -q -c0 cset name='Ultrasound Calibration Ext Data' "$(echo $(cat "$cal/us_cal_v2") | tr ' ' ,)" 2>/dev/null
+    if grep -q 'Calibration Ext Data: 0x' /sys/elliptic/engine/state &&
+        ! grep -q '^0xde 0xad' /sys/elliptic/engine/calibration_v2; then
+        elliptic='/dev/elliptic*'
+    else
+        echo proximity-calibration-failed
+    fi
+fi
+for n in /dev/sensorlist /dev/m_*_misc /dev/hwmsensor /dev/hf_manager $elliptic; do
     [ -c "$n" ] || continue
     ma=$((0x$(stat -c %t "$n"))) mi=$((0x$(stat -c %T "$n")))
     echo "c $ma:$mi rwm" > $cg/devices.allow && echo "c $ma:$mi rwm" > $cg/init/devices.allow || exit 1
