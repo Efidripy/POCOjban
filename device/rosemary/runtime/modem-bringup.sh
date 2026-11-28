@@ -111,6 +111,8 @@ echo ril-ready
 # nsenter: an adb shell has its own mount namespace, ofono would not see a mount.
 nsenter -t 1 -m sh -c 'grep -q " /etc/ofono " /proc/mounts ||
     { mkdir -p /run/pj-ofono && cp -a /etc/ofono/. /run/pj-ofono/ && mount --bind /run/pj-ofono /etc/ofono; }' || exit 1
+# radioInterface 1.4: this rild forwards its 108-byte signal strength only to
+# 1.4 and newer clients; below that it drops it and the panel shows no signal.
 cat > /run/pj-ofono/binder.conf <<'EOF'
 [Settings]
 ExpectSlots = slot1,slot2
@@ -120,11 +122,13 @@ IgnoreSlots = imsAospSlot1,imsAospSlot2,imsSlot1,imsSlot2,mtkSlot1,mtkSlot2,se1,
 path = /ril_0
 slot = 0
 extPlugin = mtk
+radioInterface = 1.4
 
 [slot2]
 path = /ril_1
 slot = 1
 extPlugin = mtk
+radioInterface = 1.4
 EOF
 mkdir -p /run/systemd/system/ofono.service.d
 cat > /run/systemd/system/ofono.service.d/zz-pocojban.conf <<'EOF'
