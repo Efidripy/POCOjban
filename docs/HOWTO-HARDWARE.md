@@ -141,11 +141,12 @@ sh device/rosemary/bluetooth/build-modules.sh out
 - Узлы камеры, ISP, VCU и видеокодека в контейнер; `/dev/ion` 666; хостовый `/dev/binderfs/binder` — пользователю `phablet`.
 - Кодеки: `omx`, `c2@1.2-mediatek-64b`, `mediaswcodec`, `vpud` (без `vpud` аппаратный кодировщик отвечает EPERM). C2 иногда падает при старте, поэтому `Restart=on-failure`.
 - AppArmor-метки для media-hub: [aa-label-service.py](../device/rosemary/runtime/aa-label-service.py) (в ядре нет посредничества AppArmor в D-Bus).
-- Микрофон при записи: FIFO `/dev/socket/micshm` хоста и контейнера связать `mount --bind`; буфер 512 КБ держит [micshm-buffer.py](../device/rosemary/runtime/micshm-buffer.py).
+- Микрофон при записи: FIFO `/dev/socket/micshm` хоста и контейнера связать `mount --bind`; буфер 512 КБ (`F_SETPIPE_SZ` = 1031) держит [micshm-buffer.py](../device/rosemary/runtime/micshm-buffer.py).
+- Синхронность звука: приложение пишет в канал с нажатия записи, а служба читает на ~1,2 с позже (`beginConfigureStreams`). В `logcat` к первому видеокадру (`MPEG4Writer: Video media time stamp: 0`) звук был уже на 1,54 с. Тот же `micshm-buffer.py` по `FIONREAD` ловит первое чтение из переполнившегося канала и выбрасывает остаток (113–130 КБ). Замер дорожек видео/звук: было 3,53/4,95 с, стало 3,53/3,63 с.
 - Камера: `mtkpower`, `camerahalserver`, `minimediaservice`, `camera_service`.
 - Первый снимок после включения зависает, поэтому при загрузке делается пробный и удаляется.
 
-Проверка: [camera-check.sh](../device/rosemary/runtime/camera-check.sh) `photo` или `video 1280x720 3` (камера выбирается `PJ_CAMERA=N`; файлы удаляются). Длины дорожек: [mp4-tracks.py](../device/rosemary/runtime/mp4-tracks.py). Не решено: в начале ролика теряется 1–1,5 с видео; широкоугольный объектив не работает.
+Проверка: [camera-check.sh](../device/rosemary/runtime/camera-check.sh) `photo` или `video 1280x720 3` (камера выбирается `PJ_CAMERA=N`; файлы удаляются). Длины дорожек: [mp4-tracks.py](../device/rosemary/runtime/mp4-tracks.py). Не решено: картинка начинается через ~1,2 с после нажатия; синхронность на слух не проверена; широкоугольный объектив не работает.
 
 ### Фонарик — [torch-bridge.py](../device/rosemary/runtime/torch-bridge.py), [torch-bringup.sh](../device/rosemary/runtime/torch-bringup.sh)
 
