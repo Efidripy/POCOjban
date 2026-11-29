@@ -72,6 +72,8 @@
 
 ### Звук — [audio-bringup.sh](../device/rosemary/runtime/audio-bringup.sh)
 
+Запись видео зависала, если во время неё играл любой звук (щелчок, уведомление): захват умирал с `start error` из `libtinyalsa`, `stop` не возвращался. Лечение до старта аудио-HAL: `amixer -c0 cset name=dsp_captureul1_default_en off` и то же для `dsp_captureraw_default_en` (захват не идёт через неработающий DSP). Проверка: тестовая запись 15 с и `paplay` посередине; звуковая дорожка должна быть той же длины, что и видео.
+
 1. Разрешить в cgroup `c 116:* rwm`, создать узлы `/dev/snd/*` в контейнере (владелец `1000:1000`).
 2. `libmisound.so` роняла PulseAudio (heap corruption). В копии `aurisys_config.xml` библиотека `misound` заменена на `mtk_bessound`; копия монтируется в mount namespace процесса init (`nsenter -t 1 -m`).
 3. Маршруты на оба динамика, для `DL1`, `DL2`, `DL3`:

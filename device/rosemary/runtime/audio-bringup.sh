@@ -54,6 +54,11 @@ for dl in DL1 DL2 DL3; do
         amixer -q -c0 cset name="ADDA_DL_CH$1 ${dl}_CH$2" on || exit 1
     done
 done
+# Microphone through the audio DSP (never ready here) died as soon as a sound
+# played during a recording, and stopping the video then hung (2026-11-29).
+for c in dsp_captureul1_default_en dsp_captureraw_default_en; do
+    amixer -q -c0 cset name=$c off || echo dsp-capture-not-off
+done
 systemctl stop pj-audiohal 2>/dev/null; pkill -f "^$hal" 2>/dev/null; sleep 1
 systemd-run --unit=pj-audiohal --collect lxc-attach -n android --clear-env -u 1041 -g 1000 -- $hal || exit 1
 n=0 # wait for the HAL to register, not a fixed pause
