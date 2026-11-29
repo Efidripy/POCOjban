@@ -159,11 +159,11 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 #### Запуск TEE из boot-образа (проверено 29.11.2026)
 
-- В `ramdisk` лежит копия ограничителя контейнера (heredoc в `scripts/halium`, монтируется поверх `/usr/libexec/pocojban-first-ui`). В неё перед `def prepare():` вставляется [tee-guard.inc](../device/rosemary/runtime/tee-guard.inc), а перед `load_profile()` внутри `prepare` строка `rules = add_tee(rules, sources)`. Ядро, DTB и заголовок образа не меняются.
+- В `ramdisk` лежит копия ограничителя контейнера (heredoc в `scripts/halium`, монтируется поверх `/usr/libexec/pocojban-first-ui`). В неё перед `def prepare():` вставляется [tee-guard.inc](../device/rosemary/runtime/tee-guard.inc), перед `load_profile()` внутри `prepare` строка `rules = add_tee(rules, sources)`, а перед `state = json.dumps(...)` строка `policy += tee_policy(sources)`. Ядро, DTB и заголовок образа не меняются.
 - Раздел `boot_a` здесь 64 МиБ (`0x4000000`), записывается образ целиком; хвост после короткого образа берётся из точного стока (на 34 054 144 байте лежит встроенный `vbmeta` этой версии прошивки). На другом стоке смещения другие.
 - Запись: `adb shell sudo reboot bootloader`, проверить `fastboot getvar current-slot` / `unlocked`, `fastboot flash boot_a <образ>`, `fastboot reboot`. Откат: вход в fastboot (громкость вниз + питание) и запись прежнего образа той же командой.
-- Грабли: `ueventd` контейнера не создаёт узлы TEE, их делает `tee-bringup.sh`; служба из `init` дожидается их сама. Перезапускать `teei_daemon` после загрузки TEE нельзя: он зависает в `stopping`, камера не работает.
-- Пока выигрыша по сравнению с запуском скриптом нет. Сборочный скрипт образа зависит от приватной цепочки сборки и не опубликован.
+- Грабли: `ueventd` контейнера не создаёт узлы TEE, одного списка разрешённых устройств мало. Образ делает их сам вторым `lxc.hook.mount` (`sh /run/pocojban-tee-nodes.sh`, дописан в подключаемый `devices.conf`; `/run` смонтирован `noexec`, поэтому через `sh`; крючок всегда выходит с 0, чтобы не сорвать запуск контейнера). Перезапускать `teei_daemon` после загрузки TEE нельзя: он зависает в `stopping`, камера не работает.
+- Проверено двумя загрузками: `TEEI BOOT Stage1 Completed` на 26–28-й секунде, ещё до `tee-bringup.sh`, первый снимок сохраняется. Выигрыша по времени по сравнению с запуском скриптом нет (камера 65–67 с); это основа для переноса следующих служб в `init`. Сборочный скрипт образа зависит от приватной цепочки сборки и не опубликован.
 
 Проверка: [camera-check.sh](../device/rosemary/runtime/camera-check.sh) `photo` или `video 1280x720 3` (камера выбирается `PJ_CAMERA=N`; файлы удаляются). Длины дорожек: [mp4-tracks.py](../device/rosemary/runtime/mp4-tracks.py). Не решено: картинка начинается через ~1,2 с после нажатия; синхронность на слух не проверена; широкоугольный объектив не работает.
 
