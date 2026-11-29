@@ -47,6 +47,7 @@
 !/device/rosemary/runtime/camera-bringup.sh
 !/device/rosemary/runtime/camera-check.sh
 !/device/rosemary/runtime/tee-bringup.sh
+!/device/rosemary/runtime/tee-guard.inc
 !/device/rosemary/runtime/torch-bringup.sh
 !/device/rosemary/runtime/torch-bridge.py
 !/device/rosemary/runtime/vibrator-bringup.sh

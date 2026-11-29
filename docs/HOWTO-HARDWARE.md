@@ -157,6 +157,14 @@ sh device/rosemary/bluetooth/build-modules.sh out
 - `/vendor/bin/teei_daemon` от `system` с теми же `-r`/`-t` аргументами, что в `microtrust.rc`.
 - Проверка: в `dmesg` строка `TEEI BOOT Stage1 Completed`; после перезагрузки первый же снимок `camera-check.sh photo` сохраняется. Одна проверенная постоянная загрузка; отпечаток и keymaster не проверялись.
 
+#### Запуск TEE из boot-образа (проверено 29.11.2026)
+
+- В `ramdisk` лежит копия ограничителя контейнера (heredoc в `scripts/halium`, монтируется поверх `/usr/libexec/pocojban-first-ui`). В неё перед `def prepare():` вставляется [tee-guard.inc](../device/rosemary/runtime/tee-guard.inc), а перед `load_profile()` внутри `prepare` строка `rules = add_tee(rules, sources)`. Ядро, DTB и заголовок образа не меняются.
+- Раздел `boot_a` здесь 64 МиБ (`0x4000000`), записывается образ целиком; хвост после короткого образа берётся из точного стока (на 34 054 144 байте лежит встроенный `vbmeta` этой версии прошивки). На другом стоке смещения другие.
+- Запись: `adb shell sudo reboot bootloader`, проверить `fastboot getvar current-slot` / `unlocked`, `fastboot flash boot_a <образ>`, `fastboot reboot`. Откат: вход в fastboot (громкость вниз + питание) и запись прежнего образа той же командой.
+- Грабли: `ueventd` контейнера не создаёт узлы TEE, их делает `tee-bringup.sh`; служба из `init` дожидается их сама. Перезапускать `teei_daemon` после загрузки TEE нельзя: он зависает в `stopping`, камера не работает.
+- Пока выигрыша по сравнению с запуском скриптом нет. Сборочный скрипт образа зависит от приватной цепочки сборки и не опубликован.
+
 Проверка: [camera-check.sh](../device/rosemary/runtime/camera-check.sh) `photo` или `video 1280x720 3` (камера выбирается `PJ_CAMERA=N`; файлы удаляются). Длины дорожек: [mp4-tracks.py](../device/rosemary/runtime/mp4-tracks.py). Не решено: картинка начинается через ~1,2 с после нажатия; синхронность на слух не проверена; широкоугольный объектив не работает.
 
 ### Фонарик — [torch-bridge.py](../device/rosemary/runtime/torch-bridge.py), [torch-bringup.sh](../device/rosemary/runtime/torch-bringup.sh)

@@ -2,6 +2,9 @@
 # TEE (Microtrust beanpod) in the Android container (root). The camera's first
 # image job waits for it. The stock microtrust.rc is masked, so start its daemon
 # by hand with the same arguments. No RPMB node: the TEE cannot write that area.
+# A boot image with the TEE stage starts it from Android init, but the container's
+# ueventd makes no TEE nodes: make them here. The waiting daemon picks them up;
+# never restart it, stopping a booted teei_daemon leaves it stuck (2026-11-29).
 set -u
 export LC_ALL=C
 inandroid() { lxc-attach -n android --clear-env -- /system/bin/sh -c "$1"; }
@@ -18,6 +21,13 @@ done
 inandroid 'for d in "" /system /ta /tee /tee/tas /tee_log /tee_00 /tee_01 /tee_02 /tee_03 /tee_04 /tee_05 \
     /tee_06 /tee_07 /tee_08 /tee_09 /tee_0A /tee_0B /tee_0C /tee_0D /tee_0E /tee_0F; do
     mkdir -p /data/vendor/thh$d; chown 1000:1000 /data/vendor/thh$d; chmod 700 /data/vendor/thh$d; done' || exit 1
+
+if [ "$(inandroid 'getprop init.svc.teei_daemon')" = running ]; then
+    sleep 3
+    [ "$(inandroid 'getprop init.svc.teei_daemon')" = running ] || { echo teei-died; exit 1; }
+    echo tee-ready from-init
+    exit 0
+fi
 
 args=
 for u in 020b0000000000000000000000000000 020f0000000000000000000000000000 06090000000000000000000000000000 \
