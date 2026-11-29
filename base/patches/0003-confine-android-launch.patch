@@ -1,0 +1,35 @@
+--- a/var/lib/lxc/android/config
++++ b/var/lib/lxc/android/config
+@@ -17,12 +17,12 @@
+ lxc.cgroup.dir.container = pocojban-android
+ lxc.cgroup.dir.monitor = pocojban-monitor
+ lxc.cgroup.dir.container.inner = init
+-lxc.apparmor.profile = unconfined
++lxc.apparmor.profile = lxc-pocojban-first-ui
+ lxc.autodev = 0
+ lxc.mount.entry = tmpfs dev tmpfs nosuid,mode=0755 0 0
+ lxc.mount.entry = /dev/__properties__ dev/__properties__ bind bind,create=dir 0 0
+ lxc.mount.entry = /dev/binderfs dev/binderfs bind bind,create=dir,optional 0 0
+ lxc.mount.entry = /dev/socket dev/socket bind bind,create=dir 0 0
+ lxc.mount.entry = proc proc proc nodev,noexec,nosuid 0 0
+-lxc.mount.entry = sys sys sysfs nodev,noexec,nosuid 0 0
++lxc.mount.entry = sys sys sysfs ro,nodev,noexec,nosuid 0 0
+ lxc.mount.entry = selinuxfs sys/fs/selinux optional 0 0
+--- a/usr/libexec/lxc-android-config/start-android-container
++++ b/usr/libexec/lxc-android-config/start-android-container
+@@ -40,4 +40,4 @@
+         PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/sbin:/system/sbin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin \
+         INIT_STARTED_AT=0 \
+         $stage2_env \
+-        /init $stage2_arg
++        /system/bin/on-post-data.sh --pocojban-init $stage2_arg
+--- a/etc/systemd/system/lxc-android-config.service.d/10-first-ui.conf
++++ b/etc/systemd/system/lxc-android-config.service.d/10-first-ui.conf
+@@ -1,3 +1,7 @@
++[Unit]
++Requires=apparmor.service
++After=apparmor.service
++
+ [Service]
+ Delegate=devices
+ ExecStartPre=/usr/libexec/pocojban-first-ui prepare

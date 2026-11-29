@@ -22,6 +22,31 @@ PUBLIC_FILES |= {"README.ru.md"} | {"docs/ru/" + name + ".md" for name in (
 # the only binary files: README pictures, WebP without EXIF or XMP metadata
 IMAGES = {"docs/images/phone-screens.webp"}
 PUBLIC_FILES |= IMAGES
+# kernel configuration, base layer patches and their license texts
+PUBLIC_FILES |= {
+    "LICENSES/GPL-2.0.txt",
+    "LICENSES/GPL-3.0.txt",
+    "base/config/10-first-ui.conf",
+    "base/config/fstab.rosemary",
+    "base/config/lxc-first-ui.conf",
+    "base/config/lxc-pocojban-first-ui.apparmor",
+    "base/config/mount-android-partitions-first-ui.conf",
+    "base/config/mount-android-vendor-first.service",
+    "base/lxc/0200-lxc-apparmor-integer-enabled.patch",
+    "base/patches/0001-restrict-mount-helper.patch",
+    "base/patches/0002-restrict-initrd-mounts.patch",
+    "base/patches/0003-confine-android-launch.patch",
+    "base/patches/lomiri-indicator-network-wlan-fallback.patch",
+    "base/patches/v2raya-2.5.16-tun-dns.patch",
+    "docs/BASE.md",
+    "docs/ru/BASE.md",
+    "kernel/fragments/build-ui.config",
+    "kernel/fragments/first-ui.config",
+    "kernel/fragments/halium.config",
+    "kernel/fragments/ui-security.config",
+    "kernel/rosemary-4.19.325.config",
+}
+LARGE = {"kernel/rosemary-4.19.325.config"}  # allowed above the size limit
 PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "hardware-boot.sh",
     "pocojban-hardware.service",
@@ -110,7 +135,7 @@ def validate():
         if path not in PUBLIC_FILES:
             continue
         size = int(git("cat-file", "-s", oid))
-        if size > 128 * 1024:
+        if size > (256 if path in LARGE else 128) * 1024:
             errors.append(f"Oversized public file: {path}")
             continue
         raw = git("cat-file", "blob", oid)
@@ -126,7 +151,7 @@ def validate():
         # damaged text: control characters or the replacement character
         if re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffd]", text):
             errors.append(f"Damaged characters: {path}")
-        on_device = path.startswith("device/") or path in (
+        on_device = path.startswith(("device/", "base/", "kernel/")) or path in (
             "docs/HOWTO-HARDWARE.md", "docs/ru/HOWTO-HARDWARE.md", "tools/install.py")
         for label, pattern in PATTERNS.items():
             if label == "host-path" and on_device:

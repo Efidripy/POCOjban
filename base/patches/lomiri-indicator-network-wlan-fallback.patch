@@ -1,0 +1,29 @@
+--- a/src/indicator/factory.cpp
++++ b/src/indicator/factory.cpp
+@@ -89,14 +89,23 @@
+ 
+             if (hasURfkill)
+             {
+-                qDebug() << "Using URFKill to toggle WiFi";
+                 flightModeToggle = make_unique<nmofono::UrfkillFlightModeToggle>(QDBusConnection::systemBus());
+-                wifiToggle = make_unique<nmofono::wifi::UrfkillWifiToggle>(QDBusConnection::systemBus());
++                auto wlanToggle = make_unique<nmofono::wifi::UrfkillWifiToggle>(QDBusConnection::systemBus());
++                if (wlanToggle->state() != nmofono::wifi::WifiToggle::State::not_available)
++                {
++                    qDebug() << "Using URfkill to toggle WiFi";
++                    wifiToggle = std::move(wlanToggle);
++                }
+             }
+             else
+             {
++                flightModeToggle = make_unique<nmofono::NullFlightModeToggle>();
++            }
++
++            // URfkill can provide flight mode without exposing a WLAN radio.
++            if (!wifiToggle)
++            {
+                 qDebug() << "Using NetworkManager to toggle WiFi";
+-                flightModeToggle = make_unique<nmofono::NullFlightModeToggle>();
+                 wifiToggle = make_unique<nmofono::wifi::NetworkManagerWifiToggle>(QDBusConnection::systemBus());
+             }
+ 

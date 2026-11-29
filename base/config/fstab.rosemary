@@ -1,0 +1,2 @@
+/dev/disk/by-id/dm-name-vendor_a /vendor ext4 ro,noload 0 0
+#endhalium

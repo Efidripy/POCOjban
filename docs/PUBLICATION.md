@@ -6,7 +6,7 @@ Every page exists in English (primary) and in Russian under `docs/ru/`; both are
 
 ## Public contents
 
-The release contains documentation, the license, a contents check and hardware adaptation scripts in `device/rosemary/`. The base layer (boot image, Android container configuration, rootfs installation) has not yet been published. Phone paths themselves are permitted in `device/` and the [guide](HOWTO-HARDWARE.md); workstation paths are still rejected. The kernel patch in `device/rosemary/bluetooth/` is distributed under GPL-2.0, like the Linux kernel.
+The release contains documentation, the license, a contents check and hardware adaptation scripts in `device/rosemary/`. Of the base layer, `kernel/` and `base/` hold the kernel configuration, patches and container settings (see [base layer](BASE.md)); boot image builders and rootfs installation have not been published. Phone paths themselves are permitted in `device/` and the [guide](HOWTO-HARDWARE.md); workstation paths are still rejected. The kernel patch in `device/rosemary/bluetooth/` is distributed under GPL-2.0, like the Linux kernel.
 
 Internal test receipts, full logs, agent directories, original conversations, personal notes, absolute workstation paths, backups, firmware, vendor blobs, identifiers and VPN settings are not published.
 

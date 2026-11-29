@@ -81,6 +81,7 @@ It never flashes or formats a partition. Requirements, removal and limits: [gett
 | [Architecture](docs/ARCHITECTURE.md) | Kernel, Android HAL, Ubuntu Touch and storage |
 | [Roadmap](docs/ROADMAP.md) | Priorities and completion criteria |
 | [Lessons](docs/LESSONS.md) | Mistakes that must not be repeated |
+| [Base layer](docs/BASE.md) | Kernel source and config, container patches, what is still missing |
 | [Sources](docs/SOURCES.md) | Vendor firmware, Ubuntu Touch, Halium and tools |
 | [Handoff](docs/HANDOFF.md) | Context and next steps |
 | [Contributing](CONTRIBUTING.md) | How to help and what never to publish |
@@ -107,7 +108,7 @@ It never flashes or formats a partition. Requirements, removal and limits: [gett
 
 ## What is not here
 
-No installable firmware, no base-layer installer and no full reproducible build. Private test logs, backups, device identifiers and closed Xiaomi or MediaTek components are never published.
+No installable firmware, no base-layer installer and no full reproducible build: only [part of the base layer](docs/BASE.md) is published. Private test logs, backups, device identifiers and closed Xiaomi or MediaTek components are never published.
 
 ## License
 

@@ -1,0 +1,30 @@
+# Storage boundary for the exploratory Halium UI profile.
+profile lxc-pocojban-first-ui flags=(attach_disconnected,mediate_deleted) {
+    file,
+    capability,
+    network,
+    signal,
+    ptrace,
+
+    deny /dev/block/** rwkl,
+    deny /proc/sysrq-trigger w,
+
+    # Sysfs and proc are prepared by LXC. The payload has no sysfs mount rule.
+    mount fstype=cgroup -> /dev/{blkio,cpuctl,cpuset,memcg}/,
+    mount fstype=cgroup2 -> /sys/fs/cgroup/,
+    mount fstype=fusectl -> /sys/fs/fuse/connections/,
+    mount fstype=bpf -> /sys/fs/bpf/,
+    mount fstype=tmpfs -> /data_mirror/,
+
+    mount options=(ro,remount,bind,nodev) -> /,
+    mount options=(rw,make-rslave) -> /storage/,
+    mount options in (ro,rw,bind,rbind) /linkerconfig/bootstrap/ -> /linkerconfig/,
+    mount options in (ro,rw,bind,rbind) /mnt/user/0/ -> /storage/,
+    mount options in (ro,rw,bind,rbind) /data/data/ -> /data/user/0/,
+    mount options in (ro,rw,bind,rbind) /data/user/ -> /data_mirror/data_ce/null/,
+    mount options in (ro,rw,bind,rbind) /data/user_de/ -> /data_mirror/data_de/null/,
+    mount options in (ro,rw,bind,rbind) /data/misc/profiles/cur/ -> /data_mirror/cur_profiles/,
+    mount options in (ro,rw,bind,rbind) /data/misc/profiles/ref/ -> /data_mirror/ref_profiles/,
+    umount /data_mirror/{,**},
+    umount /sys/fs/cgroup/,
+}

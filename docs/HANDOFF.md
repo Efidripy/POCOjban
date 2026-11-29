@@ -29,4 +29,4 @@ Continuing on another phone will require its own model and variant information, 
 
 [Status](STATUS.md) → [architecture](ARCHITECTURE.md) → [hardware](HARDWARE.md) → [roadmap](ROADMAP.md) → [lessons](LESSONS.md) → [sources](SOURCES.md).
 
-The hardware add-on scripts and the installer are published; the base layer and a portable build are not. Raw logs, local directories, backups, identifiers and keys remain outside the public repository.
+The hardware add-on scripts, the installer and part of the [base layer](BASE.md) are published; a portable build is not. Raw logs, local directories, backups, identifiers and keys remain outside the public repository.

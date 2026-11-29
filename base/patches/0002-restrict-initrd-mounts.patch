@@ -1,0 +1,27 @@
+--- a/scripts/halium
++++ b/scripts/halium
+@@ -192,7 +192,23 @@ mount_android_partitions() {
+ 			fi
+ 		done
+ 
+-		[ ! -e "$path" ] && continue
++		case "$2" in
++		/vendor)
++			[ "$3" = ext4 ] || continue
++			case ",${4}," in
++			*,ro,*) ;; *) continue ;;
++			esac
++			case ",${4}," in
++			*,noload,*) ;; *) continue ;;
++			esac
++			path=/dev/disk/by-id/dm-name-vendor_a
++			;;
++		*)
++			continue
++			;;
++		esac
++
++		[ -e "$path" ] || continue
+ 
+ 		mkdir -p ${mount_root}/$2
+ 		tell_kmsg "mounting $path as ${mount_root}/$2"

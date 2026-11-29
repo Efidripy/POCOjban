@@ -1,0 +1,11 @@
+[Unit]
+Description=Mount first-UI vendor mapper read-only
+DefaultDependencies=no
+Requires=mount-android-system.service
+After=mount-android-system.service
+Before=mount-android-partitions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/mount-android-vendor-first

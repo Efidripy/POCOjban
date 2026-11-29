@@ -1,0 +1,53 @@
+--- a/usr/libexec/lxc-android-config/mount-android-partitions
++++ b/usr/libexec/lxc-android-config/mount-android-partitions
+@@ -52,9 +52,15 @@
+     esac
+ 
+     case "$2" in
+-        "/system"|"/data"|"/"|"auto"|"none"|"/misc"|"/product"|"/system_ext"|"/storage"*)
++        "/vendor")
++            [ "$3" = ext4 ] || return
++            case ",$4," in
++                *",ro,"*) ;;
++                *) return ;;
++            esac
+             return
+             ;;
++        *) return ;;
+     esac
+ 
+     case "$3" in
+@@ -94,6 +100,13 @@
+     echo "mounting $path as $android_mount_point"
+     mount "$path" "$android_mount_point" -t "$3" -o "$(parse_mount_flags "$4")"
+ }
++
++# #endhalium stops processing only the current fstab file; it is not a global gate.
++# Require the host-mounted vendor filesystem before processing any fstab entry.
++if ! awk '$2 == "/android/vendor" && $3 == "ext4" && $4 ~ /(^|,)ro(,|$)/ { found=1 } END { exit !found }' /proc/mounts; then
++    log "/android/vendor must already be mounted ext4 read-only"
++    exit 1
++fi
+ 
+ # First, extract the Android's traditional ramdisk, if shipped in /system.
+ # Or, migrate one from /var/lib/lxc/android/rootfs if halium-boot extracted
+@@ -174,8 +187,7 @@
+ # If, by this point /android/vendor is not mounted, that means the early fstab
+ # is in the first stage ramdisk which is replaced by us. Guess the /vendor
+ # partition to grab a copy of fstab in it.
+-if [ -L /android/system/vendor ] && \
+-        ! mountpoint -q /android/vendor; then
++if false; then # guessed vendor mounts are disabled
+     log "Guessing /android/vendor"
+ 
+     for l in vendor VENDOR; do
+@@ -214,8 +226,7 @@
+ 
+ # If, by this point /android/odm is not mounted, that means the early fstab
+ # didn't include it. Guess the /odm partition.
+-if [ -L /android/vendor/odm ] && \
+-        ! mountpoint -q /android/odm; then
++if false; then # guessed odm mounts are disabled
+     log "Guessing /android/odm"
+ 
+     for l in odm ODM; do

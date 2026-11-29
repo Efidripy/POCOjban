@@ -1,0 +1,114 @@
+diff --git a/service/kernel/v2ray/transparent.go b/service/kernel/v2ray/transparent.go
+index e999086..91d35e9 100644
+--- a/service/kernel/v2ray/transparent.go
++++ b/service/kernel/v2ray/transparent.go
+@@ -270,6 +270,13 @@ func waitForTransparentDNS(tmpl *Template) {
+ 	}
+ }
+ 
++// Policy DNS avoids legacy NAT and resolver-file writes on the POCO rootfs.
++func tunPolicyDNS(goos string, setting *configure.Setting) bool {
++	return goos == "linux" && setting.TransparentType == configure.TransparentTun &&
++		setting.TunAutoRoute && dnsInterceptionEnabled(setting) &&
++		os.Getenv("POCOJBAN_TUN_POLICY_DNS") == "1"
++}
++
+ func dnsRedirectPolicy(goos string, setting *configure.Setting) (install, required bool) {
+ 	if goos != "linux" || !dnsInterceptionEnabled(setting) {
+ 		return false, false
+@@ -278,7 +285,7 @@ func dnsRedirectPolicy(goos string, setting *configure.Setting) (install, requir
+ 	case configure.TransparentTproxy, configure.TransparentRedirect:
+ 		return true, true
+ 	case configure.TransparentTun:
+-		return setting.TunAutoRoute, false
++		return setting.TunAutoRoute && !tunPolicyDNS(goos, setting), false
+ 	case configure.TransparentSystemProxy:
+ 		return true, false
+ 	default:
+diff --git a/service/kernel/v2ray/transparent_dns_redirect_test.go b/service/kernel/v2ray/transparent_dns_redirect_test.go
+index ecab7f8..db72d11 100644
+--- a/service/kernel/v2ray/transparent_dns_redirect_test.go
++++ b/service/kernel/v2ray/transparent_dns_redirect_test.go
+@@ -112,3 +112,28 @@ func TestRunDNSRedirectKeepsSystemProxyStartupBestEffort(t *testing.T) {
+ 		t.Fatal("nft setup already cleans its own table; legacy cleanup must not run")
+ 	}
+ }
++
++func TestPOCOTunPolicyDNS(t *testing.T) {
++	t.Setenv("POCOJBAN_TUN_POLICY_DNS", "1")
++	setting := &configure.Setting{TransparentType: configure.TransparentTun, TunAutoRoute: true}
++	if !tunPolicyDNS("linux", setting) {
++		t.Fatal("POCO DNS policy not selected")
++	}
++	if install, _ := dnsRedirectPolicy("linux", setting); install {
++		t.Fatal("POCO DNS must not install NAT or rewrite the resolver")
++	}
++	setting.DnsHijack = configure.No
++	if tunPolicyDNS("linux", setting) {
++		t.Fatal("DNS opt-out ignored")
++	}
++	setting.DnsHijack = configure.Yes
++	setting.TunAutoRoute = false
++	if tunPolicyDNS("linux", setting) {
++		t.Fatal("manual TUN routing overridden")
++	}
++	setting.TunAutoRoute = true
++	t.Setenv("POCOJBAN_TUN_POLICY_DNS", "0")
++	if install, _ := dnsRedirectPolicy("linux", setting); !install {
++		t.Fatal("unmodified Linux mode lost legacy DNS")
++	}
++}
+diff --git a/service/kernel/v2ray/tun_core_linux.go b/service/kernel/v2ray/tun_core_linux.go
+index bf93e02..75b4977 100644
+--- a/service/kernel/v2ray/tun_core_linux.go
++++ b/service/kernel/v2ray/tun_core_linux.go
+@@ -36,6 +36,17 @@ const (
+ 
+ // tunRules lists the policy rules as `ip rule show` prints them; the same
+ // text is used to install, to recognise a leftover as ours, and to delete.
++var tunDNSRules = []struct{ pref, proto string }{{"7007", "udp"}, {"7008", "tcp"}}
++
++func isTunDNSRule(line string) bool {
++	for _, rule := range tunDNSRules {
++		if strings.Join(strings.Fields(line), " ") == rule.pref+": from all ipproto "+rule.proto+" dport 53 lookup "+tunRouteTable {
++			return true
++		}
++	}
++	return false
++}
++
+ var tunRules = []string{
+ 	tunPrefMarked + ":\tfrom all fwmark 0x80/0x80 lookup main",
+ 	tunPrefUnreach + ":\tfrom all fwmark 0x80/0x80 unreachable",
+@@ -82,7 +93,7 @@ func tunConflicts(family string) error {
+ 		if pref < tunPrefMarked || pref > tunPrefTun || len(pref) != 4 {
+ 			continue
+ 		}
+-		ours := false
++		ours := isTunDNSRule(line)
+ 		for _, r := range tunRules {
+ 			if strings.ReplaceAll(line, "\t", " ") == strings.ReplaceAll(r, "\t", " ") {
+ 				ours = true
+@@ -132,7 +143,7 @@ func tunDevicePresent() bool {
+ 	return err == nil
+ }
+ 
+-func tunRoutesUp(_ *Template, nodeIPs []string) error {
++func tunRoutesUp(tmpl *Template, nodeIPs []string) error {
+ 	tunUndo = nil
+ 	families := []string{"-4"}
+ 	if tunIPv6Enabled() {
+@@ -171,6 +182,13 @@ func tunRoutesUp(_ *Template, nodeIPs []string) error {
+ 			}
+ 			steps = append(steps, []string{f, "rule", "add", "pref", tunPrefNode, "to", ip, "lookup", "main"})
+ 		}
++		// Plain DNS to an on-link router would otherwise follow the main table.
++		if tunPolicyDNS("linux", tmpl.Setting) {
++			for _, rule := range tunDNSRules {
++				steps = append(steps, []string{f, "rule", "add", "pref", rule.pref,
++					"ipproto", rule.proto, "dport", "53", "lookup", tunRouteTable})
++			}
++		}
+ 		steps = append(steps,
+ 			[]string{f, "rule", "add", "pref", tunPrefMain, "lookup", "main", "suppress_prefixlength", "0"},
+ 			[]string{f, "rule", "add", "pref", tunPrefTun, "lookup", tunRouteTable},

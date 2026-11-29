@@ -1,0 +1,23 @@
+From: POCOjban bring-up
+Subject: [PATCH] lxc: recognize the legacy integer AppArmor enabled value
+
+The rosemary 4.19 kernel publishes `1\n` rather than `Y\n` for its
+read-only AppArmor enabled parameter. LXC 5.0.3 consequently selects
+its no-op backend before attempting the named profile transition.
+Recognize exactly the integer-one line; retain all existing mount
+feature and profile checks and the existing boolean behavior.
+
+--- a/src/lxc/lsm/apparmor.c
++++ b/src/lxc/lsm/apparmor.c
+@@ -386,7 +386,10 @@ static int apparmor_enabled(struct lsm_ops *ops)
+ 		return 0;
+ 
+ 	ret = fscanf(fin, "%c", &e);
+-	if (ret == 1 && e == 'Y') {
++	/* Some older kernels expose the boolean as an integer parameter. */
++	if (ret == 1 &&
++	    (e == 'Y' || (e == '1' && fgetc(fin) == '\n' &&
++	                  fgetc(fin) == EOF && !ferror(fin)))) {
+ 		load_mount_features_enabled(ops);
+ 		return 1;
+ 	}
