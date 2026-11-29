@@ -1,21 +1,25 @@
-# Правила публичного репозитория
+**English** · [Русский](ru/PUBLICATION.md)
 
-## Публичный состав
+# Public repository policy
 
-Выпуск содержит документацию, лицензию, проверку состава и скрипты аппаратной адаптации в `device/rosemary/`. Базовый слой (boot-образ, настройка контейнера Android, установка rootfs) пока не опубликован. Для `device/` и [руководства](HOWTO-HARDWARE.md) пути самого телефона разрешены, пути рабочей станции по-прежнему отклоняются. Патч ядра в `device/rosemary/bluetooth/` распространяется по GPL-2.0, как ядро Linux.
+Every page exists in English (primary) and in Russian under `docs/ru/`; both are changed together. The only binary file is the README picture in `docs/images/`: WebP without EXIF or XMP metadata. The logo badges in the README are loaded from shields.io, not stored here.
 
-Не публикуются внутренние тестовые квитанции, полные журналы, каталоги агентов, исходные беседы, личные заметки, абсолютные пути рабочей станции, резервные копии, firmware, vendor blobs, идентификаторы и настройки VPN.
+## Public contents
 
-## Два уровня контроля
+The release contains documentation, the license, a contents check and hardware adaptation scripts in `device/rosemary/`. The base layer (boot image, Android container configuration, rootfs installation) has not yet been published. Phone paths themselves are permitted in `device/` and the [guide](HOWTO-HARDWARE.md); workstation paths are still rejected. The kernel patch in `device/rosemary/bluetooth/` is distributed under GPL-2.0, like the Linux kernel.
 
-1. `.gitignore` игнорирует всё, кроме перечисленных поимённо публичных файлов. Создание нового документа в разрешённом каталоге само по себе не разрешает его публикацию.
-2. `tools/check_publication.py` проверяет точный перечень файлов Git, типы объектов, размер, отсутствие двоичного содержимого, шаблоны локальных путей и секретов, а также локальные Markdown-ссылки. Та же проверка запускается в GitHub Actions.
+Internal test receipts, full logs, agent directories, original conversations, personal notes, absolute workstation paths, backups, firmware, vendor blobs, identifiers and VPN settings are not published.
 
-`.gitignore` не защищает уже отслеживаемый файл и не препятствует принудительному добавлению. Поэтому обязательна проверка содержимого staged-файлов до коммита. CI служит дополнительным контролем после push; он не может отозвать уже отправленные данные.
+## Two levels of control
 
-## Проверка перед коммитом
+1. `.gitignore` ignores everything except explicitly listed public files. Creating a new document in an allowed directory does not in itself permit its publication.
+2. `tools/check_publication.py` checks the exact list of Git files, object types, size, absence of binary content, local path and secret patterns, and local Markdown links. The same check runs in GitHub Actions.
 
-Требуются Git и Python 3.12 или новее. После осознанного добавления изменённых публичных файлов:
+`.gitignore` does not protect an already tracked file and does not prevent forced addition. Therefore, staged file contents must be checked before committing. CI serves as an additional check after push; it cannot recall data already sent.
+
+## Check before committing
+
+Git and Python 3.12 or newer are required. After deliberately staging the changed public files:
 
 ```sh
 git diff --cached --stat
@@ -23,12 +27,12 @@ git diff --cached
 python tools/check_publication.py
 ```
 
-Проверка читает содержимое индекса Git, то есть именно подготовленный коммит. Не меняйте staged-файлы после проверки без повторного запуска.
+The check reads the contents of the Git index, meaning the exact commit being prepared. Do not change staged files after the check without running it again.
 
-Добавление нового публичного файла требует обновления одновременно `.gitignore` и списка `PUBLIC_FILES` в проверке. Это повод отдельно прочитать файл целиком и убедиться, что он нужен внешнему читателю. Не ослабляйте правила ради автоматического экспорта рабочего дерева.
+Adding a new public file requires updating both `.gitignore` and the `PUBLIC_FILES` list in the check. This is a reason to read the entire file separately and make sure it is needed by an external reader. Do not weaken the rules for automatic export of the working tree.
 
-## Пределы контроля
+## Limits of the checks
 
-Поиск известных шаблонов не гарантирует обнаружение любого секрета. Человек должен проверить смысл и происхождение каждого публикуемого материала. Большие дампы и локальную историю нельзя считать безопасными только потому, что поиск токенов ничего не нашёл.
+Searching for known patterns does not guarantee that every secret will be found. A person must review the meaning and origin of every published item. Large dumps and local history cannot be considered safe merely because a token search found nothing.
 
-Если чувствительные данные были опубликованы, удаление репозитория не гарантирует удаления сторонних копий или кэшей. Учётные данные при подтверждённой утечке требуют замены.
+If sensitive data has been published, deleting the repository does not guarantee deletion of third-party copies or caches. Credentials must be replaced after a confirmed leak.

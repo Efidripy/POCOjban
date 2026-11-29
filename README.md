@@ -1,52 +1,114 @@
-# POCOjban
+<p align="right"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-Экспериментальный порт **Ubuntu Touch для POCO M5s** (`2207117BPG`, семейство `rosemary`). Проект доводит систему до устойчивой работы на внутреннем накопителе и постепенно подключает оборудование телефона.
+<h1 align="center">POCOjban</h1>
+<p align="center"><b>Ubuntu Touch on the POCO M5s</b><br>an experimental, unofficial port for <code>rosemary</code> (<code>2207117BPG</code>)</p>
 
-Unofficial Ubuntu Touch bring-up for POCO M5s: documentation and the on-device hardware bring-up scripts. An installer for the add-on layer is included (tools/install.py); no installable firmware or full reproducible build is published.
+<p align="center">
+<img src="docs/images/phone-screens.webp" alt="POCO M5s running Ubuntu Touch: boot logo, lock screen and desktop" width="100%">
+</p>
 
-## Зачем
+<p align="center">
+<img src="https://img.shields.io/badge/Ubuntu%20Touch-24.04-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu Touch 24.04">
+<img src="https://img.shields.io/badge/Halium-12-5e2750" alt="Halium 12">
+<img src="https://img.shields.io/badge/kernel-4.19-333333?logo=linux&logoColor=white" alt="Kernel 4.19">
+<img src="https://img.shields.io/badge/status-experimental-orange" alt="Experimental">
+<a href="https://github.com/Efidripy/POCOjban/actions/workflows/publication.yml"><img src="https://github.com/Efidripy/POCOjban/actions/workflows/publication.yml/badge.svg" alt="Publication check"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-Дать POCO M5s вторую жизнь с обычным Linux: рабочий стол Lomiri, профиль на внутреннем накопителе и по возможности всё оборудование телефона. Закрытые драйверы Xiaomi и MediaTek при этом остаются Android-службами внутри контейнера, а Ubuntu Touch обращается к ним через Halium.
+> [!WARNING]
+> This is a laboratory port, not a daily driver. Experiments can leave a phone without boot or without a network. Use only a phone you can afford to lose and know how to recover.
 
-## Что уже получилось
+## Why
 
-Всё ниже наблюдалось на одном тестовом телефоне к 29 ноября 2026 года; это подтверждение отдельных функций, а не готовность телефона.
+To give the POCO M5s a second life with real Linux: the Lomiri desktop, a profile on internal storage and as much of the hardware as possible. The closed Xiaomi and MediaTek drivers stay as Android services inside a container; Ubuntu Touch talks to them through Halium.
 
-| Работает (в указанных пределах) | Начато или не работает |
+## What works
+
+Observed on a single test phone by 29 November 2026. It confirms individual functions, not a finished product.
+
+| | Feature | Notes |
+|:-:|---|---|
+| ✅ | Boot to Lomiri | all hardware ready about 65 s after power-on |
+| ✅ | Screen, touch, auto-rotation |  |
+| ✅ | Calls, SMS, mobile data (LTE) | ⚠️ modem settings are not kept across reboots |
+| ✅ | Speakers and microphone | calls with and without speakerphone |
+| ✅ | Photo, video with sound, flashlight | main and front cameras |
+| ✅ | Wi-Fi, USB ADB | HTTPS over IPv4 tested |
+| ✅ | Bluetooth | pairing, audio to headphones |
+| ✅ | GPS | position fixes under open sky |
+| ✅ | Light sensor, gyroscope, vibration, sleep and wake | compass accuracy not confirmed |
+| ⚠️ | Stability | spontaneous reboots happened; not all are explained |
+| ❌ | Proximity sensor, wide-angle camera |  |
+| ❔ | Fingerprint, MMS, fast charging, headset, battery drain | not working or not tested |
+
+Details: [status matrix](docs/STATUS.md).
+
+## How it fits together
+
+```mermaid
+flowchart TB
+    A["Apps and Lomiri desktop"] --> U["Ubuntu Touch 24.04"]
+    U -->|"libhybris / binder"| C["Android 12 vendor services<br>in an LXC container"]
+    U --> K["Linux 4.19 kernel"]
+    C --> K
+    K --> H["POCO M5s hardware (MediaTek)"]
+    S["POCOjban add-on: bring-up scripts and systemd units"] -.-> U
+    S -.-> C
+```
+
+## Quick start
+
+> [!IMPORTANT]
+> The installer adds the hardware layer to a phone that **already runs the same base** (boot image, rootfs, Android container). It does not install Ubuntu Touch, and no ready-made firmware is published.
+
+```sh
+python tools/install.py check      # reads only
+python tools/install.py install    # asks before changing anything
+adb shell sudo reboot
+```
+
+It never flashes or formats a partition. Requirements, removal and limits: [getting started](docs/GETTING-STARTED.md).
+
+## Documentation
+
+| Document | What it is for |
 |---|---|
-| Загрузка до Lomiri; всё оборудование готово примерно за 65 с | MMS, отпечаток пальца |
-| Экран, касания, автоповорот | |
-| Оба динамика без треска, захват микрофона | Проверенное восстановление |
-| Bluetooth: сопряжение, звук в наушниках | Расход батареи, быстрая зарядка |
-| Wi-Fi и HTTPS по IPv4 | Датчик приближения, широкоугольный объектив |
-| USB ADB в начале загрузки | Задержки некоторых приложений |
-| Процент батареи (точность не проверена), зарядка от блока | |
-| GPS под открытым небом; свет, вибрация, сон и пробуждение | |
-| Фото и видео камерой, фонарик | |
-| Звонки, SMS, мобильный интернет (настройки модема не сохраняются) | |
+| [Getting started](docs/GETTING-STARTED.md) | What you can do with this repository today |
+| [Status](docs/STATUS.md) | Working functions, work in progress, limits |
+| [How it was done](docs/HOWTO-HARDWARE.md) | Commands, exact hardware, offsets, install and rollback |
+| [Hardware notes](docs/HARDWARE.md) | What got in the way, what was done and at what cost |
+| [Architecture](docs/ARCHITECTURE.md) | Kernel, Android HAL, Ubuntu Touch and storage |
+| [Roadmap](docs/ROADMAP.md) | Priorities and completion criteria |
+| [Lessons](docs/LESSONS.md) | Mistakes that must not be repeated |
+| [Sources](docs/SOURCES.md) | Vendor firmware, Ubuntu Touch, Halium and tools |
+| [Handoff](docs/HANDOFF.md) | Context and next steps |
+| [Contributing](CONTRIBUTING.md) | How to help and what never to publish |
+| [Publication policy](docs/PUBLICATION.md) | What the repository contains and how it is checked |
 
-Подробности: [состояние и матрица](docs/STATUS.md). Как и почему это поднято: [оборудование](docs/HARDWARE.md).
+## Built with and on
 
-## Документация
+<p align="center">
+<img src="https://img.shields.io/badge/Xiaomi-FF6900?style=for-the-badge&logo=xiaomi&logoColor=white" alt="Xiaomi">
+<img src="https://img.shields.io/badge/MediaTek-EC9430?style=for-the-badge&logo=mediatek&logoColor=white" alt="MediaTek">
+<img src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu">
+<img src="https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
+<img src="https://img.shields.io/badge/Linux-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Linux">
+<img src="https://img.shields.io/badge/LXC-2C2C2C?style=for-the-badge&logo=linuxcontainers&logoColor=white" alt="LXC">
+<img src="https://img.shields.io/badge/Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt">
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/Shell-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white" alt="Shell">
+<img src="https://img.shields.io/badge/Bluetooth-0082FC?style=for-the-badge&logo=bluetooth&logoColor=white" alt="Bluetooth">
+<img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git">
+<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions">
+</p>
 
-| Документ | Для чего читать |
-|---|---|
-| [Начало работы](docs/GETTING-STARTED.md) | Что доступно пользователю и разработчику сейчас |
-| [Состояние проекта](docs/STATUS.md) | Рабочие функции, начатые работы и ограничения |
-| [Архитектура](docs/ARCHITECTURE.md) | Ядро, Android HAL, Ubuntu Touch и хранение данных |
-| [Как поднято оборудование](docs/HARDWARE.md) | Что мешало, что сделано и какой ценой |
-| [Как это сделано](docs/HOWTO-HARDWARE.md) | Команды, точное оборудование, смещения, установка и откат; скрипты в `device/rosemary/` |
-| [План развития](docs/ROADMAP.md) | Приоритеты и критерии завершения этапов |
-| [Уроки разработки](docs/LESSONS.md) | Критичные ошибки, которые нельзя повторять |
-| [Источники и загрузки](docs/SOURCES.md) | Прошивки производителя, Ubuntu Touch, Halium и инструменты |
-| [Передача проекта](docs/HANDOFF.md) | Контекст и следующий порядок работ |
-| [Участие](CONTRIBUTING.md) | Как помочь и какие данные не публиковать |
-| [Политика публикации](docs/PUBLICATION.md) | Состав репозитория и проверка перед push |
+<sub>Names and logos belong to their owners and only show what the project runs on or uses. This project is not affiliated with or endorsed by Xiaomi, Canonical, UBports, Google, MediaTek or any of them. Ubuntu Touch is developed by [UBports](https://ubports.com/), the compatibility layer by [Halium](https://halium.org/).</sub>
 
-## Статус выпуска
+## What is not here
 
-Срез документации: **29 ноября 2026 года**. Есть установщик надстройки ([начало работы](docs/GETTING-STARTED.md)); готовой прошивки, установки базы с нуля и команды полной сборки нет. `0.0.17-alpha` — обозначение подготавливаемого частного комплекта восстановления тестового устройства; скачать его из этого репозитория нельзя.
+No installable firmware, no base-layer installer and no full reproducible build. Private test logs, backups, device identifiers and closed Xiaomi or MediaTek components are never published.
 
-Этот публичный репозиторий содержит специально написанное описание проекта. Внутренние журналы тестов, профили, резервные копии, локальные пути и закрытые компоненты сюда не входят. Опубликованы скрипты подъёма оборудования; базовый слой и воспроизводимый процесс сборки находятся в подготовке.
+## License
 
-Оригинальные материалы проекта распространяются по [MIT](LICENSE). Ссылки на стороннее ПО не изменяют его лицензии и не разрешают распространять закрытые компоненты Xiaomi или MediaTek.
+Original project material is under the [MIT license](LICENSE). Links to third-party software do not change its license and do not permit distributing closed vendor components.

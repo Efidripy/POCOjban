@@ -1,32 +1,33 @@
-# Состояние проекта
+**English** · [Русский](ru/STATUS.md)
 
-Дата: **29.11.2026**. Проверки ниже относятся к одному тестовому POCO M5s `2207117BPG`. Они не подтверждают совместимость другого варианта устройства.
+# Project status
 
-«Подтверждено частично» означает конкретный наблюдавшийся результат. «Начато» означает, что исследование уже ведётся, но функциональная приёмка не пройдена. «Запланировано» означает отсутствие подтверждённого результата проверки.
+Date: **29.11.2026**. The checks below apply to one test POCO M5s `2207117BPG`. They do not confirm compatibility with another device variant.
+“” means a specific observed result.“” means investigation is underway, but functional acceptance has not been passed.“” means there is no confirmed test result.
 
-## Матрица
+## Matrix
 
-| Подсистема | Статус | Наблюдавшийся результат и что осталось |
+| Subsystem | Status | Observed result and remaining work |
 |---|---|---|
-| Загрузка Ubuntu Touch / Lomiri | Подтверждено частично | Рабочий стол достигается; всё оборудование готово примерно на 65-й секунде. Были самопроизвольные перезагрузки без установленной причины. |
-| Экран и касание | Подтверждено частично | Изображение и касание работают. Геометрия краёв и все жесты требуют проверки. |
-| Внутреннее хранилище | Подтверждено частично | Профиль на ext4 сохраняется между загрузками. |
-| Резервная копия и восстановление | Начато | Полный пользовательский раздел снят и проверен на ПК по хешам. Восстановление на телефоне не проверялось; автоматическое заблокировано из-за незавершённого журнала файловой системы. |
-| USB ADB | Подтверждено частично | Авторизованный shell, появляется в начале загрузки. Связь восстанавливается после переподключения кабеля. |
-| Wi-Fi / интернет | Подтверждено частично | Подключение и HTTPS по IPv4 работают. Нужны длительные тесты. |
-| Батарея и зарядка | Подтверждено частично | Процент переживает перезагрузку; от сетевого блока заряжается (около 9 Вт). Быстрая зарядка, точность и расход в простое не проверены. |
-| Звук | Подтверждено частично | Оба динамика и микрофон; звонки с громкой связью и без. Гарнитура не проверена. |
-| Датчики | Подтверждено частично | Автоповорот, гироскоп, свет, вибрация и кнопки работают. Компас следит за поворотом, точность не подтверждена. Приближение не работает. |
-| Сон и экран | Подтверждено частично | Панель выключается, телефон сам засыпает без кабеля, двойное касание будит экран. Кнопка и двойное касание будят из сна. Расход батареи не проверен. |
-| Bluetooth | Подтверждено частично | Адаптер при загрузке, сопряжение, звук в наушники. Микрофон гарнитуры и переподключение не проверены. |
-| GPS | Подтверждено частично | На открытой террасе приложение получает позиции, карта определила дом. В помещении фикса может не быть. Время до фикса и движение не проверены. |
-| Камеры | Подтверждено частично | Фото основной и фронтальной камерами, видео со звуком, фонарик. Начало записи с задержкой около 1,2 с; широкоугольный объектив не работает. |
-| Модем, вызовы, SMS, мобильный интернет | Подтверждено частично | Регистрация в LTE, входящие и исходящие вызовы, SMS, мобильный интернет. Работает на копиях заводских разделов в памяти: настройки модема не сохраняются. MMS не проверены. |
-| Запуск приложений | Начато | Приложения из магазина и калькулятор зависали перед первым кадром; причина найдена и исправлена, владелец подтвердил, что они открываются; задержки ещё не измерены. |
-| VPN / TUN | Начато, известный дефект | Двухстековый TUN вызывал аварийные перезагрузки. IPv4-обход не является исправлением ядра. |
+| Ubuntu Touch / Lomiri boot | Partially confirmed | The desktop is reached; all hardware is ready at about 65 seconds. There have been spontaneous reboots with no established cause. |
+| Display and touch | Partially confirmed | Image and touch work. Edge geometry and all gestures need testing. |
+| Internal storage | Partially confirmed | The ext4 profile persists across boots. |
+| Backup and recovery | Started | A full user partition copy was taken and verified by hashes on a PC. Recovery on the phone has not been tested; automatic recovery is blocked by an unfinished file system journal. |
+| USB ADB | Partially confirmed | Authorized shell, available early in boot. The connection recovers after reconnecting the cable. |
+| Wi-Fi / internet | Partially confirmed | Connectivity and HTTPS over IPv4 work. Long-term tests are needed. |
+| Battery and charging | Partially confirmed | Percentage survives reboot; charges from a wall adapter (about 9 W). Fast charging, accuracy, and idle drain have not been tested. |
+| Audio | Partially confirmed | Both speakers and the microphone; calls with and without speakerphone. Headset not tested. |
+| Sensors | Partially confirmed | Auto-rotation, gyroscope, light, vibration, and buttons work. The compass follows rotation; accuracy is unconfirmed. Proximity does not work. |
+| Sleep and display | Partially confirmed | The panel turns off, the phone sleeps automatically without a cable, and double tap wakes the screen. The button and double tap wake it from sleep. Battery drain has not been tested. |
+| Bluetooth | Partially confirmed | Adapter at boot, pairing, audio to headphones. Headset microphone and reconnection not tested. |
+| GPS | Partially confirmed | On an open terrace the app receives positions, and the map located the house. There may be no fix indoors. Time to fix and movement have not been tested. |
+| Cameras | Partially confirmed | Photos with the main and front cameras, video with sound, flashlight. Recording starts after a delay of about 1,2 s; the wide-angle lens does not work. |
+| Modem, calls, SMS, mobile internet | Partially confirmed | LTE registration, incoming and outgoing calls, SMS, mobile internet. Works on copies of factory partitions in memory: modem settings do not persist. MMS not tested. |
+| Application startup | Started | Store apps and the calculator hung before the first frame; the cause was found and fixed, and the owner confirmed that they open; delays have not yet been measured. |
+| VPN / TUN | Started, known defect | Dual-stack TUN caused crashes and reboots. The IPv4 workaround is not a kernel fix. |
 
-## Ограничения доказательств
+## Evidence limitations
 
-Таблица — сводка наблюдений разработчика из закрытого лабораторного контура, на тестовом boot-образе с повышенными диагностическими правами. Сырые журналы телефона и резервные копии не публикуются. Независимая воспроизводимость не обеспечена: переносимые исходники и процесс сборки готовятся. Пояснения — в [описании оборудования](HARDWARE.md).
+The table summarizes developer observations from a closed laboratory environment, on a test boot image with elevated diagnostic privileges. Raw phone logs and backups are not published. Independent reproducibility is not provided: portable sources and the build process are being prepared. Explanations are in the [hardware description](HARDWARE.md).
 
-Повторная загрузка рабочей базы проверялась, но принятого восстановления пока нет. Номера внутренних экспериментов не являются публичными версиями прошивки.
+Rebooting the working base has been tested, but there is no accepted recovery yet. Internal experiment numbers are not public firmware versions.

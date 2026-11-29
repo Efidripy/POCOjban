@@ -1,27 +1,29 @@
-# План развития
+**English** · [Русский](ru/ROADMAP.md)
 
-Срез: **28.11.2026**. Статус «начато» не означает готовность к установке.
+# Roadmap
 
-| Этап | Статус | Критерий завершения |
+Snapshot: **29.11.2026**. A status of “started” does not mean ready for installation.
+
+| Stage | Status | Completion criterion |
 |---|---|---|
-| Первый интерфейс Ubuntu Touch | Достигнут на тестовом устройстве | Физически наблюдались настройка и рабочий интерфейс |
-| Сохраняемый профиль и USB ADB | Подтверждены частично | Повторные загрузки, переподключение USB и настройки проходят воспроизводимо |
-| Полная резервная копия | Достигнута на ПК | Захват, совпадение хешей и расшифровки проверены |
-| Проверенное восстановление | Начато | Копия возвращает ту же систему и профиль; процедура проверена на устройстве |
-| Процент батареи | Подтверждён частично | Значения согласованы при разряде и заряде |
-| Звук, датчики, Bluetooth | Подтверждены частично | Проверены гарнитура, переподключение, приближение и точность компаса |
-| GPS | Подтверждён частично | Измерены время до фикса и навигация в движении |
-| Камеры | Подтверждены частично | Начало ролика, все объективы |
-| Модем | Запланировано | Защищены данные NVRAM; вызовы, SMS и данные проверены отдельно |
-| Геометрия и задержки UI | Начато | Края доступны, жесты работают, окно появляется за измеряемое время |
-| Исправление TUN | Начато | Причина падения ядра установлена; тесты проходят без перезагрузок |
-| Переносимая публичная сборка | Начато | Зафиксированы входы и лицензии, чистый clone собирается по документации |
-| Установочный выпуск | Запланировано | Принятая аппаратная матрица, контрольные суммы и проверенный откат |
+| First Ubuntu Touch interface | Achieved on the test device | Setup and a working interface physically observed |
+| Persistent profile and USB ADB | Partially confirmed | Repeated boots, USB reconnection and settings work reproducibly |
+| Full backup | Achieved on PC | Capture, matching hashes and decryption verified |
+| Verified restoration | Started | The backup restores the same system and profile; the procedure is tested on the device |
+| Battery percentage | Partially confirmed | Values are consistent during discharge and charging |
+| Audio, sensors, Bluetooth | Partially confirmed | Headset, reconnection, proximity and compass accuracy tested |
+| GPS | Partially confirmed | Time to fix and navigation in motion measured |
+| Cameras | Partially confirmed | Start of video recording, all lenses |
+| Modem | Partially confirmed | Settings survive a reboot with NVRAM data protected; MMS tested |
+| UI geometry and latency | Started | Edges are accessible, gestures work, a window appears within a measurable time |
+| TUN fix | Started | Cause of the kernel crash identified; tests pass without reboots |
+| Portable public build | Started | Inputs and licenses pinned, a clean clone builds according to the documentation |
+| Installation release | Planned | Accepted hardware matrix, checksums and verified rollback |
 
-## Ближайшая последовательность
+## Immediate sequence
 
-1. Расход батареи, быстрая зарядка, приближение, гарнитура, широкоугольный объектив.
-2. Защита NVRAM и решение о запуске модема.
-3. Выделять переносимые части исходников небольшими изменениями с проверкой публичного состава.
+1. Battery drain, fast charging, proximity, headset, wide-angle lens.
+2. Protect NVRAM and decide whether the modem may store its settings.
+3. Extract portable source components in small changes while checking the public contents.
 
-Объём накопителя, перепрошивка и восстановление должны проверяться по конкретному устройству. Совпадение codename или размера раздела не заменяет проверку модели и варианта.
+Storage capacity, reflashing and restoration must be checked for the specific device. A matching codename or partition size is no substitute for checking the model and variant.

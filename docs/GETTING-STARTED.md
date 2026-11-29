@@ -1,25 +1,27 @@
-# Начало работы
+**English** · [Русский](ru/GETTING-STARTED.md)
 
-Эксперименты могут оставить телефон без загрузки или без связи. Берите только тот телефон, который не жалко и который вы умеете восстановить.
+# Getting started
 
-## Что можно и чего нельзя прямо сейчас
+Experiments can leave your phone unable to boot or connect. Use only a phone you can afford to lose and know how to restore.
 
-| Хотите | Можно? |
+## What you can and cannot do right now
+
+| What you want | Possible? |
 |---|---|
-| Поставить Ubuntu Touch на обычный POCO M5s | **Нет.** Базового слоя (boot-образ, rootfs, настройка контейнера Android) и инструкции по его сборке здесь нет. |
-| Готовый образ прошивки | **Нет и не будет:** в нём закрытые части Xiaomi и MediaTek, распространять их мы не вправе. |
-| Поставить нашу надстройку (звук, камера, модем, Bluetooth, GPS и остальное) на телефон, где база уже есть | **Да:** `tools/install.py`. |
-| Разобраться, как поднято оборудование, и повторить по частям | **Да:** [руководство «как сделано»](HOWTO-HARDWARE.md). |
+| Install Ubuntu Touch on a regular POCO M5s | **No.** The base layer (boot image, rootfs, Android container configuration) and instructions for building it are not available here. |
+| A ready-made firmware image | **No, and there will not be one:** it contains proprietary Xiaomi and MediaTek components that we have no right to distribute. |
+| Install our add-on (audio, camera, modem, Bluetooth, GPS and the rest) on a phone that already has the base | **Yes:** `tools/install.py`. |
+| Understand how the hardware was brought up and reproduce it piece by piece | **Yes:** [the“” guide](HOWTO-HARDWARE.md). |
 
-## Что нужно для установщика
+## Installer requirements
 
-- POCO M5s `rosemary` с прошивкой vendor `V14.0.17.0.TFFMIXM`, Ubuntu Touch 24.04 на Halium 12, ядро `4.19.325-cip136-st20`;
-- контейнер Android запущен, `sudo -n` работает без пароля (это даёт лабораторный boot-образ базы);
-- компьютер с Python 3.9+ и `adb`, телефон подключён по USB.
+- POCO M5s `rosemary` with vendor firmware `V14.0.17.0.TFFMIXM`, Ubuntu Touch 24.04 on Halium 12, kernel `4.19.325-cip136-st20`;
+- the Android container is running, and `sudo -n` works without a password (provided by the laboratory base boot image);
+- a computer with Python 3.9+ and `adb`, with the phone connected by USB.
 
-## Установка
+## Installation
 
-Из корня репозитория:
+From the repository root:
 
 ```sh
 python tools/install.py check
@@ -33,28 +35,28 @@ python tools/install.py install
 adb shell sudo reboot
 ```
 
-`check` только читает и называет всё, что отличается от проверенного телефона. `install` копирует скрипты и службы systemd, спрашивает подтверждение, разделы не прошивает и не форматирует, сам не перезагружает. Если устройств несколько, добавьте `--serial`. `--force` ставит на непроверенную прошивку на ваш риск: часть правок привязана к контрольным суммам и смещениям.
+`check` only reads and reports everything that differs from the tested phone. `install` copies scripts and systemd services, asks for confirmation, does not flash or format partitions, and does not reboot on its own. If there are multiple devices, add `--serial`. `--force` installs on untested firmware at your own risk: some changes depend on checksums and offsets.
 
-Удаление:
+Removal:
 
 ```sh
 python tools/install.py uninstall
 ```
 
-Удаляются службы и их запуск; файлы в `/userdata/system-data/pocojban-*` и настройки пользователя остаются.
+The services and their startup configuration are removed; files in `/userdata/system-data/pocojban-*` and user settings remain.
 
-Модули Bluetooth установщик не собирает: [build-modules.sh](../device/rosemary/bluetooth/build-modules.sh). Заводские калибровки датчиков у каждого телефона свои и не входят в репозиторий.
+The installer does not build Bluetooth modules: [build-modules.sh](../device/rosemary/bluetooth/build-modules.sh). Factory sensor calibrations are specific to each phone and are not included in the repository.
 
-## Что про это проверено
+## What has been tested
 
-Один тестовый телефон, 29.11.2026: удаление, повторная установка поверх уже настроенной базы и перезагрузка, после неё всё оборудование поднялось. **Установка на чистую базу и на второй телефон не проверялась.** Удаление отдельно перезагрузкой не проверялось.
+One test phone, 29.11.2026: removal, reinstallation over an already configured base, and a reboot, after which all hardware came up. **Installation on a clean base and on a second phone has not been tested.** Removal was not separately tested with a reboot.
 
-## Что может пойти не так
+## What can go wrong
 
-- Самопроизвольные перезагрузки случались; причина не всегда известна.
-- Модем работает на копиях заводских разделов в памяти: настройки связи не сохраняются между перезагрузками. Если настоящие разделы доступны на запись, скрипт модема откажется запускаться.
-- Ядро и vendor другой версии: скрипты с бинарными правками пропустят свою часть, остальное не гарантируется.
+- Spontaneous reboots have occurred; the cause is not always known.
+- The modem operates on copies of factory partitions in memory: network settings do not persist between reboots. If the real partitions are writable, the modem script will refuse to start.
+- A different kernel and vendor version: scripts with binary patches will skip their part, and the rest is not guaranteed.
 
-## Помочь разработке
+## Help with development
 
-Прочитайте [архитектуру](ARCHITECTURE.md), [план](ROADMAP.md) и [уроки](LESSONS.md), выберите одну подсистему и откройте issue. Не присылайте серийные номера, IMEI, учётные данные и полные выводы диагностических команд. Перед отправкой изменений выполните проверку из [политики публикации](PUBLICATION.md).
+Read the [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md) and [lessons](LESSONS.md), choose one subsystem and open an issue. Do not send serial numbers, IMEIs, credentials or full diagnostic command output. Before submitting changes, run the check in the [publication policy](PUBLICATION.md).

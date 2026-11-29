@@ -1,116 +1,118 @@
-# Как поднято оборудование
+**English** · [Русский](ru/HARDWARE.md)
 
-Срез: **28.11.2026**, один тестовый POCO M5s `2207117BPG`. Это описание решений и причин. Команды, модели деталей, смещения и сами скрипты — в [руководстве «как сделано»](HOWTO-HARDWARE.md); готовым установщиком это не является.
+# Hardware bring-up
 
-## Общий принцип
+Snapshot: **28.11.2026**, one test POCO M5s `2207117BPG`. This describes the solutions and their reasons. Commands, component models, offsets, and the scripts themselves are in the “” guide](HOWTO-HARDWARE.md); it is not a ready-made installer.
 
-Закрытые драйверы существуют только как Android-службы из раздела vendor. Они запускаются в контейнере (LXC), а Ubuntu обращается к ним через слои совместимости. Типичные причины, по которым служба из vendor не работает сразу:
+## General principle
 
-- в контейнере нет узла устройства или он не разрешён политикой доступа;
-- у процесса не тот пользователь или группа (например, нет доступа к binder);
-- служба ждёт свойство Android, которое здесь никто не выставляет;
-- часть `/sys` или `/data` в контейнере только для чтения или отсутствует.
+Proprietary drivers exist only as Android services from the vendor partition. They run in a container (LXC), and Ubuntu accesses them through compatibility layers. Typical reasons a vendor service does not work immediately:
 
-Всё описанное ниже применяется после загрузки, без перепрошивки: отдельные службы и скрипты.
+- the device node is absent from the container or is not allowed by the access policy;
+- the process has the wrong user or group (for example, no access to binder);
+- the service is waiting for an Android property that nothing sets here;
+- part of `/sys` or `/data` in the container is read-only or absent.
 
-## Звук
+Everything described below is applied after boot, without reflashing: separate services and scripts.
 
-**Что мешало:** в контейнере не было звуковых устройств, аудиослужба не запускалась, процессы пользователя не могли открыть нужные узлы; библиотека обработки звука производителя падала из-за повреждения памяти; выходы не были соединены с ЦАП, а нижний динамик питается от отдельного канала.
+## Audio
 
-**Что сделано:** узлы переданы в контейнер, падающая библиотека заменена на другую обработку из того же vendor, маршруты включаются скриптом при загрузке.
+**What got in the way:** the container had no audio devices, the audio service did not start, and user processes could not open the required nodes; the manufacturer's audio processing library crashed due to memory corruption; the outputs were not connected to the DAC, and the bottom speaker is powered by a separate channel.
 
-**Итог:** оба динамика и захват микрофона подтверждены измерением, владелец слышал звук видео. **Треск** оказался не в железе: под Android его не было. Ubuntu Touch играла через выходы с маленьким буфером, а выход с большим буфером (deep buffer, через него Android проигрывает музыку и видео) при запуске PulseAudio отключался. Замер микрофоном: на старых выходах 11–42 разрыва за 3 секунды, на deep buffer ни одного. Звуковой модуль теперь загружается напрямую, deep buffer выбран по умолчанию, и владелец подтвердил на слух. Подъём частоты процессора лишь уменьшал треск и убран. Программы, которые сами выбирают старый выход, могут щёлкать.
+**What was done:** nodes were passed into the container, the crashing library was replaced with different processing from the same vendor, and routes are enabled by a script at boot.
 
-**Не проверено:** гарнитура и вызовы. Обработка динамиков отличается от заводской.
+**Result:** both speakers and microphone capture were confirmed by measurement; the owner heard video audio. **Crackling** turned out not to be hardware: it was absent under Android. Ubuntu Touch played through small-buffer outputs, while the large-buffer output (deep buffer, used by Android for music and video) was disabled when PulseAudio started. Microphone measurement: 11–42 dropouts in 3 seconds on the old outputs, none on deep buffer. The audio module now loads directly, deep buffer is selected by default, and the owner confirmed it by listening. Increasing CPU frequency only reduced the crackling and was removed. Programs that select an old output themselves may click.
 
-## Датчики
+**Calls:** confirmed with and without speakerphone. **Not tested:** headset. Speaker processing differs from stock.
 
-Служба датчиков не могла записать настройки: `/sys` в контейнере был только для чтения. На запись открыта только нужная ветка. Автоповорот подтверждён владельцем;
+## Sensors
 
-Компас показывал ноль по другой причине: служба открывает файл `maglibinfo` на чтение и запись, а он доступен только на чтение, и библиотека калибровки не загружалась. Файл отдан службе датчиков.
+The sensor service could not write settings: `/sys` in the container was read-only. Only the required branch was made writable. Auto-rotation was confirmed by the owner;
 
-**Свет** не присылал значений, потому что служба открывает файлы калибровки на чтение и запись, а часть из них доступна только на запись. После выдачи прав датчик реагирует на руку.
+The compass showed zero for another reason: the service opens `maglibinfo` for reading and writing, but it was read-only, so the calibration library did not load. The file was assigned to the sensor service.
 
-**Вибрация** не ощущалась, потому что использовался не тот драйвер: настоящий мотор — Awinic aw8622. Запускается штатный вибро-HAL MediaTek, а служба отклика Ubuntu настроена говорить с ним по протоколу Android 12. Владелец чувствует все импульсы.
+**Light** sent no readings because the service opens calibration files for reading and writing, while some were write-only. After permissions were granted, the sensor responds to a hand.
 
-**Компас** калибруется «восьмёркой», только пока его читает приложение; после этого поле приходит в земную норму и стрелка следит за поворотом. Сравнение со вторым телефоном разошлось на 38–74°, поэтому точность не подтверждена.
+**Vibration** could not be felt because the wrong driver was used: the actual motor is an Awinic aw8622. The stock MediaTek vibrator HAL is started, and the Ubuntu feedback service is configured to talk to it using the Android 12 protocol. The owner feels all pulses.
 
-**Заводская калибровка.** После отдельной зашифрованной копии заводских разделов из неё взяты калибровки акселерометра, гироскопа, света, компаса и ультразвукового датчика. Они подаются в память при загрузке; сами разделы не монтируются. Стали ли свет и компас точнее, не проверено.
+**Compass** calibration by a figure eight works only while an app reads it; afterward the field reaches a normal terrestrial value and the needle follows rotation. Comparison with a second phone differed by 38–74°, so accuracy is unconfirmed.
 
-**Не решено:** приближение здесь ультразвуковое. С заводской калибровкой звуковая служба запускает ультразвук, датчик один раз отвечает «далеко» и на руку не реагирует, поэтому отключён. Кнопки громкости и питания работают.
+**Factory calibration.** After a separate encrypted backup of the factory partitions, accelerometer, gyroscope, light, compass, and ultrasonic sensor calibrations were taken from it. They are supplied in memory at boot; the partitions themselves are not mounted. Whether light and compass became more accurate has not been tested.
 
-## Батарея
+**Unresolved:** proximity is ultrasonic here. With factory calibration, the audio service starts ultrasound, the sensor responds“” once and does not react to a hand, so it is disabled. Volume and power buttons work.
 
-Ядро показывало неизвестный процент (`-1`), потому что штатный демон MediaTek не запускался. Протокол сначала изучен на изолированном стенде, затем демон оформлен службой; процент появился и сохранился после перезагрузки. Значение не подставляется вручную. От сетевого блока телефон заряжается по USB Power Delivery, около 9 Вт; быстрый режим не включался. От USB компьютера батарея понемногу разряжается. **Не проверено:** точность процента и расход в простое.
+## Battery
+
+The kernel reported an unknown percentage (`-1`) because the stock MediaTek daemon was not starting. The protocol was first studied on an isolated test rig, then the daemon was set up as a service; the percentage appeared and persisted after reboot. The value is not supplied manually. The phone charges from a wall adapter over USB Power Delivery at about 9 W; fast mode did not activate. The battery discharges slowly over computer USB. **Not tested:** percentage accuracy and idle drain.
 
 ## Bluetooth
 
-**Что мешало:** ядро собрано без поддержки Bluetooth и rfkill.
+**What got in the way:** the kernel was built without Bluetooth and rfkill support.
 
-**Что сделано:** нужные модули собраны из соответствующего дерева ядра и загружаются во время работы, boot-раздел не меняется. Цепочка: vendor-служба Bluetooth → `bluebinder` → виртуальный HCI → BlueZ. Службе также нужны группа для binder и несколько свойств Android. Контроллер отклоняет одну необязательную команду инициализации, поэтому ядерный модуль её не посылает.
+**What was done:** the required modules were built from the matching kernel tree and loaded at runtime; the boot partition is unchanged. Chain: Bluetooth vendor service → `bluebinder` → virtual HCI → BlueZ. The service also needs a binder group and several Android properties. The controller rejects one optional initialization command, so the kernel module does not send it.
 
-**Итог:** адаптер поднимается при загрузке, сопряжение и звук в наушники подтверждены. **Не проверено:** микрофон гарнитуры, переподключение после перезагрузки, передача файлов.
+**Result:** the adapter comes up at boot, pairing and audio to headphones are confirmed. **Not tested:** headset microphone, reconnection after reboot, file transfer.
 
 ## GPS
 
-Рабочий путь: служба локации Ubuntu → Android HAL GNSS → демон MediaTek → устройство приёмника. Старый тестовый инструмент идёт другим путём и ничего не доказывает.
+Working path: Ubuntu location service → Android GNSS HAL → MediaTek daemon → receiver device. The old test tool takes a different path and proves nothing.
 
-**Итог:** цепочка запускается при загрузке. На открытой террасе приложение получало позиции с заявленной точностью 2–4 м, и, по наблюдению владельца, карта определила дом; в помещении фикса не было. Время до первого фикса, число спутников и навигация в движении не измерены: отладочные строки приёмника в журнале не отражают реальный фикс. Калибровочные данные из NVRAM не подключены, поэтому приём может быть хуже заводского. Демон сам скачивает вспомогательные данные MediaTek по сети.
+**Result:** the chain starts at boot. On an open terrace the app received positions with a stated accuracy of 2–4 m, and the owner observed that the map located the house; there was no fix indoors. Time to first fix, satellite count, and navigation in motion have not been measured: receiver debug lines in the log do not reflect an actual fix. Calibration data from NVRAM is not connected, so reception may be worse than stock. The daemon downloads MediaTek assistance data over the network itself.
 
-## Камера
+## Camera
 
-**Что мешало:** узлы камеры не были переданы в контейнер; vendor-служба камеры бесконечно ждала службу энергопрофилей MediaTek; приложениям не хватало доступа к binder.
+**What got in the way:** camera nodes were not passed into the container; the vendor camera service waited indefinitely for the MediaTek power profile service; applications lacked binder access.
 
-**Что сделано:** узлы переданы в контейнер, запускаются служба энергопрофилей, камерный HAL и Android-служба камеры для приложений Ubuntu; доступ к binder открыт пользователю телефона (в штатном Android он открыт всем).
+**What was done:** nodes were passed into the container, the power profile service, camera HAL, and Android camera service for Ubuntu applications are started; binder access is granted to the phone user (in stock Android it is open to everyone).
 
-**Итог:** HAL видит пять сенсоров и вспышку; фото основной и фронтальной камерами (со вспышкой и без) подтверждены владельцем. Первый снимок после включения зависал и ронял камерную службу, поэтому при загрузке делается один пробный снимок, который сразу удаляется. Ещё один объектив (вероятно, макро или глубина) снимает в самопроверке. Широкоугольный не работает: его коррекции искажений нужна видеокарта, а драйвер Mali не принимает процесс из контейнера; это исправляется только в ядре.
+**Result:** the HAL sees five sensors and the flash; photos from the main and front cameras (with and without flash) were confirmed by the owner. The first photo after power-on hung and crashed the camera service: it needs the trusted execution environment (TEE). The TEE is now started at boot. Another lens (probably macro or depth) takes pictures in self-test. The wide-angle lens does not work: its distortion correction needs the GPU, and the Mali driver does not accept a process from the container; this can only be fixed in the kernel.
 
-**Цена службы энергопрофилей:** она занимала целое ядро процессора. Её поток спрашивает частоту кадров у механизма, которого нет в этом ядре, и тут же спрашивает снова. В памяти контейнера подставляется копия библиотеки с двумя изменёнными инструкциями, и поток спит.
+**Cost of the power profile service:** it occupied an entire CPU core. Its thread asks a mechanism absent from this kernel for the frame rate and immediately asks again. A copy of the library with two changed instructions is substituted in container memory, and the thread sleeps.
 
-## Видео
+## Video
 
-Помех было несколько, и каждая скрывала следующую:
+There were several obstacles, each hiding the next:
 
-- мультимедийная служба Ubuntu не запускалась, пока не работали кодеки Android; ей также нужны метки AppArmor, которых это ядро не передаёт по D-Bus (их отдаёт маленькая отдельная служба);
-- приложение пишет звук микрофона в именованный канал, служба записи Android читает канал с тем же именем внутри контейнера. Это были два разных канала, и обе стороны ждали вечно;
-- служба записи бесконечно ждала Android-службу AudioFlinger, которой в Ubuntu Touch нет. В память подставляется копия библиотеки, где эта функция сразу отвечает «нет» (тот же приём, что в [Halium для версии 11](https://github.com/Halium/hybris-patches/pull/84));
-- аппаратному кодировщику нужна служба прошивки видеопроцессора `vpud`;
-- если запись стартует медленно, приложение через секунду перестаёт писать звук, и кнопка «стоп» зависает. Помог буфер канала 512 КБ.
+- the Ubuntu multimedia service did not start until the Android codecs were running; it also needs AppArmor labels that this kernel does not pass over D-Bus (a small separate service supplies them);
+- the app writes microphone audio to a named pipe, and the Android recording service reads a pipe with the same name inside the container. These were two different pipes, and both sides waited forever;
+- the recording service waited indefinitely for the Android AudioFlinger service, which Ubuntu Touch lacks. A copy of the library is substituted in memory where this function immediately answers“” (the same technique as in [Halium for version 11](https://github.com/Halium/hybris-patches/pull/84));
+- the hardware encoder needs the video processor firmware service `vpud`;
+- if recording starts slowly, the app stops writing audio after a second, and the“” button hangs. A 512 KB pipe buffer helped.
 
-- звук отставал от картинки примерно на 1,4 секунды: камера после нажатия записи больше секунды перестраивает потоки, а микрофон уже пишет в канал, и накопленное попадало в начало ролика. Теперь накопленное выбрасывается, когда служба записи начинает читать.
+- audio lagged behind the picture by about 1,4 seconds: after record is pressed, the camera reconfigures streams for over a second while the microphone is already writing to the pipe, and the accumulated data went into the beginning of the clip. The accumulated data is now discarded when the recording service starts reading.
 
-**Итог:** владелец записал несколько роликов подряд со звуком. После исправления отставания дорожки совпадают по длине (разница 0,1 с); на слух это ещё не проверено. **Не решено:** картинка начинается через ~1,2 с после нажатия; очень долгая заминка всё ещё может подвесить остановку.
+**Result:** the owner recorded several clips in succession with sound. After the lag fix the tracks match in length (difference 0,1 s); this has not yet been checked by ear. **Unresolved:** the picture starts ~1,2 s after pressing record; a very long delay can still hang stopping.
 
-## Фонарик
+## Flashlight
 
-Индикатор в шторке умеет только писать значение в файл или работать с новым интерфейсом камеры, а файлы драйвера в `/sys` значения принимают, но диод не зажигают. Рабочий путь тот же, что у камеры: `/dev/flashlight`, причём драйвер действует только после команды на оба канала диода. Индикатор пишет в именованный канал, а небольшая служба переводит это в команды драйверу.
+The indicator in the pull-down menu can only write a value to a file or use the newer camera interface, while the driver's files in `/sys` accept values but do not light the LED. The working path is the same as the camera's: `/dev/flashlight`, and the driver acts only after a command to both LED channels. The indicator writes to a named pipe, and a small service translates this into driver commands.
 
-**Итог:** включение и выключение из шторки подтверждены владельцем.
+**Result:** the owner confirmed switching on and off from the pull-down menu.
 
-## Сон и экран
+## Sleep and display
 
-При «выключенном» экране гасла только подсветка: служба экрана Android выключает панель через `/dev/graphics/fb0`, а этого устройства в контейнере не было. После его передачи панель действительно засыпает.
+With the screen“”, only the backlight went out: the Android display service turns off the panel through `/dev/graphics/fb0`, and that device was absent from the container. After it was passed in, the panel actually sleeps.
 
-Сам телефон не засыпал, потому что служба питания Ubuntu Touch ждёт от ядра `/sys/power/autosleep`, которого здесь нет. Маленькая служба усыпляет телефон, когда экран погашен 30 секунд, нет зарядки или USB, не играет звук и никто не просит оставаться включённым.
+The phone itself did not sleep because the Ubuntu Touch power service expects `/sys/power/autosleep` from the kernel, which is absent here. A small service puts the phone to sleep when the screen has been off for 30 seconds, there is no charging or USB, no audio is playing, and nothing requests it stay awake.
 
-**Итог:** без кабеля телефон засыпал и просыпался, Wi-Fi, камера и датчики после этого работают. **Не проверено:** расход батареи за часы, звук и уведомления вокруг сна. Кнопка питания из сна будит. Двойное касание будит экран: в драйвере тачскрина включён режим жестов (переключателя в настройках нет); спящий телефон оно тоже будит, это видно в журнале ядра.
+**Result:** without a cable the phone slept and woke, and Wi-Fi, camera, and sensors work afterward. **Not tested:** battery drain over hours, audio and notifications around sleep. The power button wakes it from sleep. Double tap wakes the screen: gesture mode is enabled in the touchscreen driver (there is no settings switch); it also wakes the sleeping phone, as seen in the kernel log.
 
-## Приложения из магазина
+## Store applications
 
-Компас, GPSTool и калькулятор запускались, но не показывали ничего. Ограниченное приложение получает память кадра двумя дескрипторами, и на этом телефоне второй ведёт на `/dev/ashmem`. Песочница AppArmor разрешала это устройство только приложениям с камерой, звуком или видео, поэтому ядро отдавало один дескриптор, а оконная система отбрасывала кадр и ждала вечно.
+Compass, GPSTool, and calculator started but showed nothing. A confined application receives frame memory through two descriptors, and on this phone the second points to `/dev/ashmem`. The AppArmor sandbox allowed this device only to applications with camera, audio, or video access, so the kernel delivered one descriptor, and the window system discarded the frame and waited forever.
 
-**Что сделано:** в штатное место для правил конкретного устройства добавлена одна строка, разрешающая `/dev/ashmem`. Это расширяет песочницу всех приложений; то же разрешение штатно есть у приложений с камерой и звуком. После перезагрузки все три приложения получают буферы; владелец подтвердил, что они открываются.
+**What was done:** one line allowing `/dev/ashmem` was added in the standard location for device-specific rules. This broadens the sandbox of all applications; the same permission is normally present for applications with camera and audio access. After reboot all three applications receive buffers; the owner confirmed that they open.
 
-## Загрузка и USB
+## Boot and USB
 
-- Загрузка не завершалась: несколько служб для ещё не поднятого оборудования бесконечно перезапускались. Они отключены или отложены до готовности своей vendor-части.
-- USB ADB поднимался примерно через четыре минуты из-за фиксированных пауз в диагностическом boot-образе. Отдельная служба поднимает его примерно на 26-й секунде.
-- После переподключения кабеля ADB оставался «offline». Добавлена служба, перезапускающая его. Проверено настоящим переподключением: связь вернулась сама.
+- Boot did not complete: several services for hardware not yet brought up restarted indefinitely. They are disabled or deferred until their vendor component is ready.
+- USB ADB came up after about four minutes due to fixed delays in the diagnostic boot image. A separate service brings it up at about 26 seconds.
+- After reconnecting the cable ADB remained“”. A service was added to restart it. Tested by actually reconnecting: the connection returned on its own.
 
-## Что не трогаем
+## What we do not touch
 
-NV-разделы с IMEI и калибровками, preloader и состояние блокировки загрузчика. Мобильная связь требует записи в хранилище NVRAM, поэтому отложена до отдельного решения и проверенной защиты этих данных.
+NV partitions containing IMEI and calibrations, the preloader, and the bootloader lock state. Mobile service needs to write to NVRAM storage, so the modem runs on in-memory copies of these partitions: the partitions themselves stay read-only, and modem settings do not survive a reboot.
 
-## Цена решений
+## Cost of the solutions
 
-Часть исправлений расширяет доступ внутри системы (звуковые устройства, отдельные узлы датчиков, системные свойства). Для личного исследовательского телефона это принято; перед выпуском для других людей права нужно пересмотреть. Проверки проводились на тестовом boot-образе с повышенными диагностическими правами, это не состояние для повседневного использования.
+Some fixes broaden access within the system (audio devices, individual sensor nodes, system properties). This is accepted for a personal research phone; permissions need review before release to others. Tests were performed on a test boot image with elevated diagnostic privileges; this is not a state for everyday use.

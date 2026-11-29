@@ -1,19 +1,21 @@
-# Участие в POCOjban
+**English** · [Русский](docs/ru/CONTRIBUTING.md)
 
-Рабочий язык проекта — русский; сообщения об ошибках и предложения на английском тоже подходят.
+# Contributing to POCOjban
 
-Выберите одну задачу из [плана](docs/ROADMAP.md). Опишите наблюдаемый результат, точную модель и вариант устройства, версию используемых входов и способ проверки. Разделяйте наблюдение на телефоне, лабораторный результат и предположение.
+The repository is kept in English (primary) and Russian; bug reports and suggestions are welcome in either. Change both versions when you edit documentation.
 
-## Что не включать
+Choose one task from the [roadmap](docs/ROADMAP.md). Describe the observed result, the exact device model and variant, the versions of the inputs used and the verification method. Distinguish observations on the phone, laboratory results and assumptions.
 
-Не прикладывайте полные дампы свойств и журналов, серийный номер, IMEI/IMSI, идентификаторы SIM и аккаунтов, MAC-адреса, ключи, пароли, подписки VPN, содержимое NV, пользовательские разделы или образы со своим профилем. Локальные пути и имена пользователя заменяйте понятными относительными обозначениями.
+## What not to include
 
-Не добавляйте firmware и proprietary blobs: используйте официальную ссылку и описание лицензии. Права на код обёртки не распространяются автоматически на вложенные двоичные компоненты.
+Do not attach full property dumps and logs, serial numbers, IMEI/IMSI, SIM and account identifiers, MAC addresses, keys, passwords, VPN subscriptions, NV contents, user partitions or images containing your profile. Replace local paths and usernames with clear relative labels.
 
-## Перед pull request
+Do not add firmware or proprietary blobs: use an official link and a license description. Rights to wrapper code do not automatically extend to embedded binary components.
 
-1. Убедитесь, что материал нужен внешнему читателю и понятен после чистого клонирования.
-2. Обновите подходящий документ и укажите ограничения доказательств.
-3. Проверьте точный состав staged-файлов и выполните [проверку публикации](docs/PUBLICATION.md).
+## Before a pull request
 
-Публичный состав закрыт явным списком. Добавление нового файла требует осознанного изменения `.gitignore` и списка в проверке публикации. Не используйте принудительное добавление для обхода этого правила.
+1. Make sure the material is needed by an external reader and is understandable after a clean clone.
+2. Update the appropriate document and state the limitations of the evidence.
+3. Check the exact contents of the staged files and run the [publication check](docs/PUBLICATION.md).
+
+The public contents are restricted to an explicit list. Adding a new file requires a deliberate change to `.gitignore` and the list in the publication check. Do not use forced addition to bypass this rule.

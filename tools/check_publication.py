@@ -15,6 +15,13 @@ PUBLIC_FILES = {
     "docs/HOWTO-HARDWARE.md",
     "device/rosemary/bluetooth/build-modules.sh", "device/rosemary/bluetooth/no-sync-train.patch",
 }
+# Russian mirror of every English page
+PUBLIC_FILES |= {"README.ru.md"} | {"docs/ru/" + name + ".md" for name in (
+    "STATUS", "GETTING-STARTED", "ARCHITECTURE", "HARDWARE", "ROADMAP", "LESSONS",
+    "HANDOFF", "SOURCES", "PUBLICATION", "HOWTO-HARDWARE", "CONTRIBUTING", "SECURITY")}
+# the only binary files: README pictures, WebP without EXIF or XMP metadata
+IMAGES = {"docs/images/phone-screens.webp"}
+PUBLIC_FILES |= IMAGES
 PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "hardware-boot.sh",
     "pocojban-hardware.service",
@@ -107,6 +114,10 @@ def validate():
             errors.append(f"Oversized public file: {path}")
             continue
         raw = git("cat-file", "blob", oid)
+        if path in IMAGES:
+            if raw[:4] != b"RIFF" or raw[8:12] != b"WEBP" or b"EXIF" in raw or b"XMP " in raw:
+                errors.append(f"Image is not a small clean WebP: {path}")
+            continue
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -114,7 +125,8 @@ def validate():
             continue
         if b"\0" in raw:
             errors.append(f"Binary content: {path}")
-        on_device = path.startswith("device/") or path in ("docs/HOWTO-HARDWARE.md", "tools/install.py")
+        on_device = path.startswith("device/") or path in (
+            "docs/HOWTO-HARDWARE.md", "docs/ru/HOWTO-HARDWARE.md", "tools/install.py")
         for label, pattern in PATTERNS.items():
             if label == "host-path" and on_device:
                 pattern = DEVICE_PATH

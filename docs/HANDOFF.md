@@ -1,30 +1,32 @@
-# Передача проекта
+**English** · [Русский](ru/HANDOFF.md)
 
-Срез: **28 ноября 2026 года**.
+# Project handoff
 
-## Назначение
+Snapshot: **29 November 2026**.
 
-Довести Ubuntu Touch на POCO M5s `2207117BPG` до устойчивого телефона. Ближайший приоритет — закончить защиту текущего рабочего состояния, затем продолжать аппаратную интеграцию.
+## Purpose
 
-## Что известно
+Bring Ubuntu Touch on the POCO M5s `2207117BPG` to the point of being a reliable phone. The immediate priority is to finish protecting the current working state, then continue hardware integration.
 
-- Работают Lomiri, касание, USB ADB, профиль на ext4, Wi-Fi и HTTPS по IPv4.
-- Частично подняты звук, датчики, процент батареи, Bluetooth, GPS, камера (фото и видео) и фонарик: [как и почему](HARDWARE.md).
-- Модем не запускался.
-- Есть треск в звуке, задержки отдельных приложений и дефект ядра при двухстековом TUN.
-- Полная копия снята и проверена на ПК; восстановление на телефоне не принято.
+## What is known
 
-## Следующий порядок работы
+- Lomiri, touch, USB ADB, an ext4 profile, Wi-Fi and HTTPS over IPv4 work.
+- Sound, calls, SMS, mobile data, sensors, battery, Bluetooth, GPS, cameras with video and the flashlight are (partially) confirmed: [how and why](HARDWARE.md).
+- The modem runs on in-memory copies of the factory partitions: settings are not kept. MMS is not tested.
+- There were unexplained reboots; some apps are slow, and a dual-stack TUN triggers a kernel defect.
+- A full backup has been taken and verified on PC; restoration on the phone has not been accepted.
 
-1. Сверить [матрицу функций](STATUS.md) и доступность исходников у сопровождающего.
-2. До рискованных изменений (boot, разделы, NVRAM) подтвердить откат и его ограничения.
-3. Предпочитать изменения без перепрошивки и проверять каждое перезагрузкой.
-4. Завершать одну подсистему за раз с отдельным физическим критерием приёмки.
+## Next steps
 
-Для продолжения на другом телефоне потребуются собственные сведения о модели и варианте, базовая прошивка, законно полученные vendor-компоненты и проверенный откат. Этот документ не заменяет эти входы и не содержит частных данных тестового устройства.
+1. Check the [feature matrix](STATUS.md) and source availability with the maintainer.
+2. Before risky changes (boot, partitions, NVRAM), confirm rollback and its limitations.
+3. Prefer changes without reflashing and test each one with a reboot.
+4. Complete one subsystem at a time with a separate physical acceptance criterion.
 
-## Карта публичных материалов
+Continuing on another phone will require its own model and variant information, base firmware, legally obtained vendor components and a verified rollback. This document does not replace those inputs and does not contain private data from the test device.
 
-[Состояние](STATUS.md) → [архитектура](ARCHITECTURE.md) → [оборудование](HARDWARE.md) → [план](ROADMAP.md) → [уроки](LESSONS.md) → [источники](SOURCES.md).
+## Map of public materials
 
-Исходники аппаратной адаптации и переносимая сборка ещё не опубликованы. Сырые журналы, локальные каталоги, резервные копии, идентификаторы и ключи остаются вне публичного репозитория.
+[Status](STATUS.md) → [architecture](ARCHITECTURE.md) → [hardware](HARDWARE.md) → [roadmap](ROADMAP.md) → [lessons](LESSONS.md) → [sources](SOURCES.md).
+
+The hardware add-on scripts and the installer are published; the base layer and a portable build are not. Raw logs, local directories, backups, identifiers and keys remain outside the public repository.

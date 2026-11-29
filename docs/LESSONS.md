@@ -1,41 +1,43 @@
-# Критичные уроки разработки
+**English** · [Русский](ru/LESSONS.md)
 
-Это обобщённые выводы из локальных экспериментов. Они объясняют ограничения и не являются инструкцией прошивки. Внутренние журналы и данные телефона здесь не размещаются.
+# Critical development lessons
 
-## Полный boot важнее короткой записи
+These are general conclusions from local experiments. They explain the limitations and are not flashing instructions. Internal logs and phone data are not published here.
 
-В экспериментах изменение boot пересекло область встроенных AVB-метаданных. Возврат короткого образа не восстанавливал весь хвост раздела, после чего повторялись бутлупы. Возврат полного проверенного рабочего образа восстанавливал запуск Ubuntu.
+## A full boot image matters more than a short write
 
-Связь с повреждением хвоста — сильная рабочая модель; прямого сравнения всех повреждённых байтов нет. Перед новым экспериментом нужны проверка расположения метаданных и полный образ отката. `OKAY` от Fastboot подтверждает выполнение команды, а не успешную загрузку.
+In experiments, a boot change crossed into the embedded AVB metadata area. Restoring a short image did not restore the entire tail of the partition, after which boot loops recurred. Restoring a full, verified working image restored Ubuntu boot.
 
-## Рабочий Ubuntu boot и stock Android boot решают разные задачи
+Damage to the tail is a strong working hypothesis; there has been no direct comparison of all damaged bytes. Before another experiment, check the metadata location and obtain a full rollback image. `OKAY` from Fastboot confirms execution of the command, not a successful boot.
 
-Штатная прошивка производителя помогала восстановить Android, но не является откатом текущего состояния Ubuntu и её профиля. Комплект восстановления должен соответствовать той системе, которую требуется вернуть. Наличие двух слотов само по себе не доказывает возможность отката.
+## A working Ubuntu boot and a stock Android boot serve different purposes
 
-## Не каждый ADB принадлежит подключённому телефону
+The manufacturer's stock firmware helped restore Android, but is not a rollback of the current Ubuntu state and its profile. The recovery kit must match the system to be restored. The existence of two slots alone does not prove that rollback is possible.
 
-На рабочей станции обнаруживалось другое сетевое ADB-устройство. Успех команды без точной привязки создавал ложное подтверждение доступа к телефону. Любая аппаратная проверка должна подтверждать конкретный USB-транспорт и целевое устройство.
+## Not every ADB device is the connected phone
 
-## Диагностический канал тоже требует проверки
+Another network ADB device was detected on the workstation. A successful command without precise targeting gave false confirmation of access to the phone. Any hardware check must confirm the specific USB transport and target device.
 
-Один из этапов аварийного USB использовал синтаксис GNU `timeout`, который не поддерживался встроенным BusyBox. Ошибка инструмента выглядела как отсутствие результата следующей стадии. Исправление синтаксиса не доказало запуск аварийного ADB. Отдельный однократный экспорт хранилища по USB стал рабочим способом получить данные для копии.
+## The diagnostic channel also needs verification
 
-## TUN может затронуть ядро
+One emergency USB stage used GNU `timeout` syntax unsupported by the built-in BusyBox. The tool error looked like a lack of results from the next stage. Fixing the syntax did not prove that emergency ADB started. A separate one-time storage export over USB became a working way to obtain data for a copy.
 
-При двухстековом TUN наблюдались аварийные перезагрузки с признаками ошибки сетевого пути ядра. Успешное открытие сайта через VPN не доказывает устойчивость. Временное ограничение IPv4 нельзя считать окончательным исправлением.
+## TUN can affect the kernel
 
-## Зарядка не равна корректному проценту батареи
+Dual-stack TUN caused crashes and reboots with signs of a kernel network-path error. Successfully opening a website through a VPN does not prove stability. A temporary IPv4 restriction cannot be considered a final fix.
 
-Наличие питания и измеренного напряжения не подтверждает работу fuel-gauge. Если ёмкость неизвестна, подмена процента не решает проблему. Лабораторные синтетические ответы не должны передаваться реальному драйверу вместо проверенного протокола.
+## Charging does not mean the battery percentage is correct
 
-## «Отключено» может вернуться после перезагрузки
+Power and measured voltage do not confirm that the fuel gauge works. If capacity is unknown, substituting a percentage does not solve the problem. Synthetic laboratory responses must not be passed to the real driver in place of a verified protocol.
 
-Каталог системных служб на Ubuntu Touch синхронизируется с образом при каждой загрузке: обычное отключение службы не сохраняется. Служба вернулась и растянула загрузку с 29 до 91 секунды. Сохраняются маскирование и дополнения к описанию службы; изменение считается принятым только после перезагрузки.
+##“” can return after reboot
 
-## Тестовый инструмент может проверять не тот путь
+The system service directory on Ubuntu Touch is synchronized with the image on every boot: ordinary service disabling does not persist. The service returned and extended boot from 29 to 91 seconds. Masking and service drop-ins persist; a change is considered accepted only after a reboot.
 
-Старый тест GPS шёл через устаревший интерфейс и падал, хотя служба локации использует другой. Прежде чем чинить по результату теста, нужно убедиться, что он идёт тем же путём, что и система.
+## A test tool can check the wrong path
 
-## Копия готова после проверки
+An old GPS test used an obsolete interface and failed, although the location service uses another one. Before fixing something based on a test result, make sure it follows the same path as the system.
 
-Рост файла, завершение чтения и переименование не доказывают сохранность. Нужны полный размер, совпадение хешей и проверка расшифровки. Успешная проверка файла всё ещё не заменяет физический тест восстановления.
+## A copy is ready after verification
+
+File growth, completion of reading, and renaming do not prove integrity. Full size, matching hashes, and decryption verification are required. Successful file verification still does not replace a physical recovery test.

@@ -1,40 +1,42 @@
-# Архитектура
+**English** · [Русский](ru/ARCHITECTURE.md)
 
-## Цель
+# Architecture
 
-Устойчивая Ubuntu Touch на внутреннем накопителе POCO M5s с сохраняемым профилем, корректным управлением питанием и работающими устройствами.
+## Goal
 
-## Слои системы
+A stable Ubuntu Touch installation on the POCO M5s internal storage, with a persistent profile, correct power management, and working devices.
+
+## System layers
 
 ```mermaid
 flowchart TD
-    B[Загрузчик и boot-раздел] --> K[Ядро и initramfs]
+    B[Bootloader and boot partition] --> K[Kernel and initramfs]
     K --> U[Ubuntu Touch userspace]
-    K --> H[Android vendor и Halium / LXC]
-    H --> C[Слои совместимости HAL]
+    K --> H[Android vendor and Halium / LXC]
+    H --> C[HAL compatibility layers]
     C --> U
-    U --> L[Lomiri и приложения]
-    D[Внутреннее хранилище / профиль ext4] --> U
+    U --> L[Lomiri and applications]
+    D[Internal storage / ext4 profile] --> U
 ```
 
-**Ядро и initramfs** отвечают за раннюю загрузку, доступ к устройствам и подключение системных данных. Изменение boot требует проверки всей геометрии образа, включая встроенные метаданные.
+**Kernel and initramfs** handle early boot, device access, and mounting system data. Changes to boot require checking the entire image geometry, including embedded metadata.
 
-**Halium и Android vendor** предоставляют интерфейсы к закрытым аппаратным компонентам. Важны точные версии интерфейсов, Bionic-зависимости, namespace линковщика и права конкретной службы. Простое наличие файла HAL не доказывает его регистрацию и работу.
+**Halium and Android vendor** provide interfaces to proprietary hardware components. Exact interface versions, Bionic dependencies, linker namespaces, and individual service permissions matter. The mere presence of a HAL file does not prove that it is registered and working.
 
-**Ubuntu Touch** содержит системные службы, NetworkManager, графическую сессию Lomiri и приложения. Проблемы фокуса окна, первого кадра, диска и HAL нужно измерять раздельно.
+**Ubuntu Touch** contains system services, NetworkManager, the Lomiri graphical session, and applications. Window focus, first frame, disk, and HAL problems need to be measured separately.
 
-**Внутреннее хранилище** сохраняет пользовательский профиль. Оперативная память использовалась для отдельных диагностик и не является целевым постоянным хранилищем системы.
+**Internal storage** preserves the user profile. RAM was used for individual diagnostics and is not the intended permanent system storage.
 
-## Области разработки
+## Development areas
 
-| Область | Результат | Следующая зависимость |
+| Area | Result | Next dependency |
 |---|---|---|
-| Защита данных | Полная копия проверена на ПК | Восстановление с учётом журнала ext4 и физический тест |
-| Питание | Процент батареи от штатной службы | Проверка точности, сна и низкого заряда |
-| HAL | Звук, датчики, Bluetooth, GPS, фото частично | Видео, связь; физические тесты |
-| UX | Геометрия и предсказуемый запуск приложений | Проверки фокуса, первого кадра и жестов |
-| Публичные исходники | Воспроизводимая сборка | Удаление локальных зависимостей и фиксация всех входов |
+| Data protection | Full copy verified on a PC | Recovery accounting for the ext4 journal and a physical test |
+| Power | Battery percentage from the stock service | Accuracy, sleep, and low-charge checks |
+| HAL | Audio, sensors, Bluetooth, GPS, photos partially | Video, cellular; physical tests |
+| UX | Geometry and predictable application startup | Focus, first-frame, and gesture checks |
+| Public sources | Reproducible build | Removal of local dependencies and recording all inputs |
 
-Подробнее о подсистемах: [как поднято оборудование](HARDWARE.md).
+More about the subsystems: [hardware bring-up](HARDWARE.md).
 
-Текущий публичный репозиторий документирует эти области. Исходники аппаратной адаптации ещё готовятся к отдельному переносу.
+The current public repository documents these areas. The hardware adaptation sources are still being prepared for a separate transfer.

@@ -1,7 +1,9 @@
-# Чувствительные данные
+**English** · [Русский](docs/ru/SECURITY.md)
 
-Если заметили потенциальный секрет или персональные данные, не повторяйте значение в issue, комментарии или скриншоте. Сообщите сопровождающему путь файла, коммит и тип данных без самого значения.
+# Sensitive data
 
-Не публикуйте свежие диагностические дампы для доказательства проблемы. Удаление значения из последнего коммита не удаляет его из истории; при подтверждённой утечке учётных данных требуется их отзыв или замена.
+If you notice a potential secret or personal data, do not repeat the value in an issue, comment or screenshot. Tell the maintainer the file path, commit and type of data without the value itself.
 
-Локальные пути и служебные материалы также не входят в публичный состав, даже когда они не являются секретами. Правила: [политика публикации](docs/PUBLICATION.md).
+Do not publish fresh diagnostic dumps to demonstrate a problem. Removing a value from the latest commit does not remove it from history; a confirmed credential leak requires revocation or replacement.
+
+Local paths and working materials are also excluded from the public contents, even when they are not secrets. Rules: [publication policy](docs/PUBLICATION.md).
