@@ -2,7 +2,7 @@
 
 # Hardware bring-up
 
-Snapshot: **28.11.2026**, one test POCO M5s `2207117BPG`. This describes the solutions and their reasons. Commands, component models, offsets, and the scripts themselves are in the “” guide](HOWTO-HARDWARE.md); it is not a ready-made installer.
+Snapshot: **28.11.2026**, one test POCO M5s `2207117BPG`. This describes the solutions and their reasons. Commands, component models, offsets, and the scripts themselves are in the [“how it works” guide](HOWTO-HARDWARE.md); it is not a ready-made installer.
 
 ## General principle
 
@@ -39,7 +39,7 @@ The compass showed zero for another reason: the service opens `maglibinfo` for r
 
 **Factory calibration.** After a separate encrypted backup of the factory partitions, accelerometer, gyroscope, light, compass, and ultrasonic sensor calibrations were taken from it. They are supplied in memory at boot; the partitions themselves are not mounted. Whether light and compass became more accurate has not been tested.
 
-**Unresolved:** proximity is ultrasonic here. With factory calibration, the audio service starts ultrasound, the sensor responds“” once and does not react to a hand, so it is disabled. Volume and power buttons work.
+**Unresolved:** proximity is ultrasonic here. With factory calibration, the audio service starts ultrasound, the sensor responds “far” once and does not react to a hand, so it is disabled. Volume and power buttons work.
 
 ## Battery
 
@@ -75,9 +75,9 @@ There were several obstacles, each hiding the next:
 
 - the Ubuntu multimedia service did not start until the Android codecs were running; it also needs AppArmor labels that this kernel does not pass over D-Bus (a small separate service supplies them);
 - the app writes microphone audio to a named pipe, and the Android recording service reads a pipe with the same name inside the container. These were two different pipes, and both sides waited forever;
-- the recording service waited indefinitely for the Android AudioFlinger service, which Ubuntu Touch lacks. A copy of the library is substituted in memory where this function immediately answers“” (the same technique as in [Halium for version 11](https://github.com/Halium/hybris-patches/pull/84));
+- the recording service waited indefinitely for the Android AudioFlinger service, which Ubuntu Touch lacks. A copy of the library is substituted in memory where this function immediately answers “no” (the same technique as in [Halium for version 11](https://github.com/Halium/hybris-patches/pull/84));
 - the hardware encoder needs the video processor firmware service `vpud`;
-- if recording starts slowly, the app stops writing audio after a second, and the“” button hangs. A 512 KB pipe buffer helped.
+- if recording starts slowly, the app stops writing audio after a second, and the “stop” button hangs. A 512 KB pipe buffer helped.
 
 - audio lagged behind the picture by about 1,4 seconds: after record is pressed, the camera reconfigures streams for over a second while the microphone is already writing to the pipe, and the accumulated data went into the beginning of the clip. The accumulated data is now discarded when the recording service starts reading.
 
@@ -91,7 +91,7 @@ The indicator in the pull-down menu can only write a value to a file or use the 
 
 ## Sleep and display
 
-With the screen“”, only the backlight went out: the Android display service turns off the panel through `/dev/graphics/fb0`, and that device was absent from the container. After it was passed in, the panel actually sleeps.
+With the screen “off”, only the backlight went out: the Android display service turns off the panel through `/dev/graphics/fb0`, and that device was absent from the container. After it was passed in, the panel actually sleeps.
 
 The phone itself did not sleep because the Ubuntu Touch power service expects `/sys/power/autosleep` from the kernel, which is absent here. A small service puts the phone to sleep when the screen has been off for 30 seconds, there is no charging or USB, no audio is playing, and nothing requests it stay awake.
 
@@ -107,7 +107,7 @@ Compass, GPSTool, and calculator started but showed nothing. A confined applicat
 
 - Boot did not complete: several services for hardware not yet brought up restarted indefinitely. They are disabled or deferred until their vendor component is ready.
 - USB ADB came up after about four minutes due to fixed delays in the diagnostic boot image. A separate service brings it up at about 26 seconds.
-- After reconnecting the cable ADB remained“”. A service was added to restart it. Tested by actually reconnecting: the connection returned on its own.
+- After reconnecting the cable ADB remained “offline”. A service was added to restart it. Tested by actually reconnecting: the connection returned on its own.
 
 ## What we do not touch
 

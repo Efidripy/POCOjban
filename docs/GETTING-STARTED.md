@@ -11,7 +11,7 @@ Experiments can leave your phone unable to boot or connect. Use only a phone you
 | Install Ubuntu Touch on a regular POCO M5s | **No.** The base layer (boot image, rootfs, Android container configuration) and instructions for building it are not available here. |
 | A ready-made firmware image | **No, and there will not be one:** it contains proprietary Xiaomi and MediaTek components that we have no right to distribute. |
 | Install our add-on (audio, camera, modem, Bluetooth, GPS and the rest) on a phone that already has the base | **Yes:** `tools/install.py`. |
-| Understand how the hardware was brought up and reproduce it piece by piece | **Yes:** [the“” guide](HOWTO-HARDWARE.md). |
+| Understand how the hardware was brought up and reproduce it piece by piece | **Yes:** [the “how it is done” guide](HOWTO-HARDWARE.md). |
 
 ## Installer requirements
 

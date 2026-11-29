@@ -30,7 +30,7 @@ Dual-stack TUN caused crashes and reboots with signs of a kernel network-path er
 
 Power and measured voltage do not confirm that the fuel gauge works. If capacity is unknown, substituting a percentage does not solve the problem. Synthetic laboratory responses must not be passed to the real driver in place of a verified protocol.
 
-##“” can return after reboot
+## “Disabled” can return after reboot
 
 The system service directory on Ubuntu Touch is synchronized with the image on every boot: ordinary service disabling does not persist. The service returned and extended boot from 29 to 91 seconds. Masking and service drop-ins persist; a change is considered accepted only after a reboot.
 

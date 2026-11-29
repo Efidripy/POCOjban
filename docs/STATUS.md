@@ -3,7 +3,7 @@
 # Project status
 
 Date: **29.11.2026**. The checks below apply to one test POCO M5s `2207117BPG`. They do not confirm compatibility with another device variant.
-“” means a specific observed result.“” means investigation is underway, but functional acceptance has not been passed.“” means there is no confirmed test result.
+“Partially confirmed” means a specific observed result. “Started” means investigation is underway, but functional acceptance has not been passed. “Planned” means there is no confirmed test result.
 
 ## Matrix
 

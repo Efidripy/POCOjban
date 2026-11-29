@@ -123,8 +123,9 @@ def validate():
         except UnicodeDecodeError:
             errors.append(f"Non-UTF-8 file: {path}")
             continue
-        if b"\0" in raw:
-            errors.append(f"Binary content: {path}")
+        # damaged text: control characters or the replacement character
+        if re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffd]", text):
+            errors.append(f"Damaged characters: {path}")
         on_device = path.startswith("device/") or path in (
             "docs/HOWTO-HARDWARE.md", "docs/ru/HOWTO-HARDWARE.md", "tools/install.py")
         for label, pattern in PATTERNS.items():
