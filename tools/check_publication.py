@@ -29,6 +29,7 @@ PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "camera-bringup.sh",
     "camera-check.sh",
     "tee-bringup.sh",
+    "kmsg-keep.py",
     "tee-guard.inc",
     "torch-bringup.sh",
     "torch-bridge.py",

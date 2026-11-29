@@ -208,6 +208,7 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 Порядок запуска в [hardware-boot.sh](../device/rosemary/runtime/hardware-boot.sh): модем, приложения, вибрация, Bluetooth, GPS, датчики и фонарик поднимаются одновременно сразу после контейнера Android (фонарик после появления сеанса); «звук → видео → камера» идут по очереди: рядом со звуком перезапуск `media-hub` задерживал PulseAudio на 90 с и падали службы камеры. Bluetooth ждёт появления `/dev/stpbt`. TEE стартует вместе с ними; камера ждёт его, пробного снимка больше нет. Замер на трёх перезагрузках: Bluetooth 41–43 с, звук 49–52 с, модем 58–62 с, всё железо 91–97 с с пробным снимком (было 205 с) и ~65 с после замены его на TEE (одна загрузка).
 
+- [kmsg-keep.py](../device/rosemary/runtime/kmsg-keep.py): пишет журнал ядра на диск по ходу работы (по файлу на загрузку, не больше 8 МБ, шесть загрузок, строка `alive` раз в 10 с). Нужен, потому что `journald` здесь с `ReadKMsg=no`, а `pstore` после аппаратного сброса был пуст. В журнале могут быть идентификаторы: не публиковать.
 - [boot-trim.sh](../device/rosemary/runtime/boot-trim.sh) `apply|undo`: маскирует `biometryd` и `serial-getty@ttyS0`, откладывает Bluetooth и локацию до готовности их HAL.
 - [early-adb.sh](../device/rosemary/runtime/early-adb.sh): ADB примерно на 26-й секунде (нужен помощник из базового слоя).
 - [adb-replug.sh](../device/rosemary/runtime/adb-replug.sh): после переподключения кабеля отцепляет UDC, перезапускает `adbd`, подключает обратно.

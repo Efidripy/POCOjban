@@ -18,6 +18,11 @@ wait_for() { # LABEL COMMAND: up to 10 minutes
 # no suspend while the hardware is being brought up (this unit may be retried)
 systemctl stop pj-autosleep 2>/dev/null
 
+# Keep the kernel log on disk: after a reset nothing else says why (kmsg-keep.py).
+systemctl is-active -q pj-kmsg ||
+    systemd-run -q --unit=pj-kmsg --collect -p Restart=on-failure python3 -B -u "$home/kmsg-keep.py" "$home/kmsg" ||
+    echo kmsg-failed
+
 # Nothing configures zram here (zram-touch.service skips an unsized device).
 if [ "$(cat /sys/block/zram0/disksize)" = 0 ]; then
     echo lz4 > /sys/block/zram0/comp_algorithm
