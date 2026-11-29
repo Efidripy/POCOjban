@@ -13,6 +13,20 @@ Experiments can leave your phone unable to boot or connect. Use only a phone you
 | Install our add-on (audio, camera, modem, Bluetooth, GPS and the rest) on a phone that already has the base | **Yes:** `tools/install.py`. |
 | Understand how the hardware was brought up and reproduce it piece by piece | **Yes:** [the “how it is done” guide](HOWTO-HARDWARE.md). |
 
+## Back up before experiments
+
+```sh
+python tools/backup.py ../my-poco-backup            # reads the phone, writes nothing to it
+python tools/backup.py ../my-poco-backup --verify   # rechecks the files on the computer
+```
+
+It copies the boot, vendor boot, dtbo and vbmeta partitions of both slots and the factory partitions (`nvram`, `nvdata`, `nvcfg`, `persist`, `protect1`, `protect2`, `proinfo`), and compares every file with the SHA-256 computed on the phone. It needs root over ADB: `su` on rooted Android or passwordless `sudo` on Ubuntu Touch. Add `--adb` and `--serial` if needed.
+
+On the test phone under Ubuntu Touch all 19 partitions (548 MiB) were copied and verified in under a minute. The rooted Android path has not been run on a phone.
+
+> [!CAUTION]
+> The factory files contain **your** IMEI and calibrations. Never publish or send them. Keep two copies. Restoring is not provided and has not been tested. `super` and `userdata` are not copied.
+
 ## Installer requirements
 
 - POCO M5s `rosemary` with vendor firmware `V14.0.17.0.TFFMIXM`, Ubuntu Touch 24.04 on Halium 12, kernel `4.19.325-cip136-st20`;

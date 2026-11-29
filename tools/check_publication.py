@@ -11,7 +11,7 @@ PUBLIC_FILES = {
     "SECURITY.md", "docs/STATUS.md", "docs/GETTING-STARTED.md",
     "docs/ARCHITECTURE.md", "docs/HARDWARE.md", "docs/ROADMAP.md", "docs/LESSONS.md",
     "docs/HANDOFF.md", "docs/SOURCES.md", "docs/PUBLICATION.md",
-    "tools/check_publication.py", "tools/install.py", ".github/workflows/publication.yml",
+    "tools/check_publication.py", "tools/install.py", "tools/backup.py", ".github/workflows/publication.yml",
     "docs/HOWTO-HARDWARE.md",
     "device/rosemary/bluetooth/build-modules.sh", "device/rosemary/bluetooth/no-sync-train.patch",
 }

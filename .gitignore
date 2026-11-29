@@ -40,6 +40,7 @@
 /tools/*
 !/tools/check_publication.py
 !/tools/install.py
+!/tools/backup.py
 !/.github/
 /.github/*
 !/.github/workflows/

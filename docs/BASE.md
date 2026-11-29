@@ -50,7 +50,7 @@ These commands follow our module build script. A clean rebuild from this page ha
 
 ## Still missing
 
-The `pocojban-first-ui` helper and its verification hook, the vendor mount helper, the boot image builders, the rootfs and userdata installation steps and the backup tools. Closed Xiaomi and MediaTek files are never published.
+The `pocojban-first-ui` helper and its verification hook, the vendor mount helper, the boot image builders, the rootfs and userdata installation steps. Closed Xiaomi and MediaTek files are never published.
 
 ## Licenses
 
