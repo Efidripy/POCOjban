@@ -148,7 +148,14 @@ sh device/rosemary/bluetooth/build-modules.sh out
 - Микрофон при записи: FIFO `/dev/socket/micshm` хоста и контейнера связать `mount --bind`; буфер 512 КБ (`F_SETPIPE_SZ` = 1031) держит [micshm-buffer.py](../device/rosemary/runtime/micshm-buffer.py).
 - Синхронность звука: приложение пишет в канал с нажатия записи, а служба читает на ~1,2 с позже (`beginConfigureStreams`). В `logcat` к первому видеокадру (`MPEG4Writer: Video media time stamp: 0`) звук был уже на 1,54 с. Тот же `micshm-buffer.py` по `FIONREAD` ловит первое чтение из переполнившегося канала и выбрасывает остаток (113–130 КБ). Замер дорожек видео/звук: было 3,53/4,95 с, стало 3,53/3,63 с.
 - Камера: `mtkpower`, `camerahalserver`, `minimediaservice`, `camera_service`.
-- Первый снимок после включения зависает, поэтому при загрузке делается пробный и удаляется.
+- Первый снимок после включения без TEE зависает: ядро в `m4u_sec_init` ждёт защищённую среду (`teec_initialize_context` падал через ~11,5 с, а сторож камеры убивает HAL на 10-й). Лечится запуском TEE, а не пробным снимком: [tee-bringup.sh](../device/rosemary/runtime/tee-bringup.sh).
+
+### TEE (Microtrust beanpod) — [tee-bringup.sh](../device/rosemary/runtime/tee-bringup.sh)
+
+- Устройства в контейнер: `/dev/isee_tee0`, `teei_client`, `teei_config`, `teei_fp`, `tz_vfs`, `ut_keymaster` (владелец `system`). Узел RPMB не даётся.
+- Каталоги `/data/vendor/thh/*` как в штатном `microtrust.rc`; `/data` контейнера в памяти, поэтому хранилище TEE после перезагрузки пустое.
+- `/vendor/bin/teei_daemon` от `system` с теми же `-r`/`-t` аргументами, что в `microtrust.rc`.
+- Проверка: в `dmesg` строка `TEEI BOOT Stage1 Completed`; после перезагрузки первый же снимок `camera-check.sh photo` сохраняется. Одна проверенная постоянная загрузка; отпечаток и keymaster не проверялись.
 
 Проверка: [camera-check.sh](../device/rosemary/runtime/camera-check.sh) `photo` или `video 1280x720 3` (камера выбирается `PJ_CAMERA=N`; файлы удаляются). Длины дорожек: [mp4-tracks.py](../device/rosemary/runtime/mp4-tracks.py). Не решено: картинка начинается через ~1,2 с после нажатия; синхронность на слух не проверена; широкоугольный объектив не работает.
 
@@ -189,7 +196,7 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 ### Загрузка и USB
 
-Порядок запуска в [hardware-boot.sh](../device/rosemary/runtime/hardware-boot.sh): модем, приложения, вибрация, Bluetooth, GPS, датчики и фонарик поднимаются одновременно сразу после контейнера Android (фонарик после появления сеанса); «звук → видео → камера» идут по очереди: рядом со звуком перезапуск `media-hub` задерживал PulseAudio на 90 с и падали службы камеры. Bluetooth ждёт появления `/dev/stpbt`. Пробный снимок камеры делается с невидимым окном (`PJ_HIDDEN=1`). Замер на трёх перезагрузках: Bluetooth 41–43 с, звук 49–52 с, модем 58–62 с, всё железо 91–97 с (было 205 с).
+Порядок запуска в [hardware-boot.sh](../device/rosemary/runtime/hardware-boot.sh): модем, приложения, вибрация, Bluetooth, GPS, датчики и фонарик поднимаются одновременно сразу после контейнера Android (фонарик после появления сеанса); «звук → видео → камера» идут по очереди: рядом со звуком перезапуск `media-hub` задерживал PulseAudio на 90 с и падали службы камеры. Bluetooth ждёт появления `/dev/stpbt`. TEE стартует вместе с ними; камера ждёт его, пробного снимка больше нет. Замер на трёх перезагрузках: Bluetooth 41–43 с, звук 49–52 с, модем 58–62 с, всё железо 91–97 с с пробным снимком (было 205 с) и ~65 с после замены его на TEE (одна загрузка).
 
 - [boot-trim.sh](../device/rosemary/runtime/boot-trim.sh) `apply|undo`: маскирует `biometryd` и `serial-getty@ttyS0`, откладывает Bluetooth и локацию до готовности их HAL.
 - [early-adb.sh](../device/rosemary/runtime/early-adb.sh): ADB примерно на 26-й секунде (нужен помощник из базового слоя).

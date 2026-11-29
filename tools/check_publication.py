@@ -28,6 +28,7 @@ PUBLIC_FILES |= {"device/rosemary/runtime/" + name for name in (
     "media-bringup.sh",
     "camera-bringup.sh",
     "camera-check.sh",
+    "tee-bringup.sh",
     "torch-bringup.sh",
     "torch-bridge.py",
     "vibrator-bringup.sh",

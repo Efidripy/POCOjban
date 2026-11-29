@@ -44,6 +44,8 @@ run apps &
 run vibrator &
 run bt &
 run gps &
+run tee &
+tee_job=$!
 sh "$home/sensors-bringup.sh" </dev/null &
 sensors_job=$!
 wait_for session '[ -S /run/user/32011/bus ] && [ -c /dev/snd/controlC0 ] &&
@@ -54,10 +56,9 @@ run torch &
 # PulseAudio for 90 s and the camera services fell over (seen 2026-11-29).
 sh "$home/audio-bringup.sh" </dev/null; audio=$?; echo "audio_rc=$audio at $(cut -d. -f1 /proc/uptime)s"
 run media
-# The first photo after power-on hangs and gets the camera HAL killed; later
-# ones work (measured 2026-11-28). Take that first one here (flash off, nothing
-# on the screen, files deleted) and start the camera services again.
-sh "$home/camera-bringup.sh" </dev/null && PJ_HIDDEN=1 sh "$home/camera-check.sh" photo </dev/null >/dev/null
+# The first photo after power-on needs the TEE; without it the camera HAL hangs
+# and is killed (measured 2026-11-29).
+wait $tee_job
 run camera
 wait $sensors_job; sensors=$?
 wait # all of the above before autosleep may suspend the phone
