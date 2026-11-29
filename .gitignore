@@ -21,6 +21,7 @@
 !/tools/
 /tools/*
 !/tools/check_publication.py
+!/tools/install.py
 !/.github/
 /.github/*
 !/.github/workflows/

@@ -216,6 +216,8 @@ sh device/rosemary/bluetooth/build-modules.sh out
 
 ## Установка надстройки
 
+Проще всего установщиком: `python tools/install.py check`, затем `install` ([начало работы](GETTING-STARTED.md)). Ниже те же действия вручную.
+
 С компьютера, из корня репозитория (серийный номер выберите сами, если устройств несколько):
 
 ```sh
