@@ -14,7 +14,7 @@ Snapshot: **29.11.2026**. A status of “started” does not mean ready for inst
 | Audio, sensors, Bluetooth | Partially confirmed | Headset, reconnection, proximity and compass accuracy tested |
 | GPS | Partially confirmed | Time to fix and navigation in motion measured |
 | Cameras | Partially confirmed | Start of video recording, all lenses |
-| Modem | Partially confirmed | Settings survive a reboot with NVRAM data protected; MMS tested |
+| Modem | Partially confirmed | What the modem writes survives a reboot while factory data stays protected; MMS tested |
 | UI geometry and latency | Started | Edges are accessible, gestures work, a window appears within a measurable time |
 | TUN fix | Started | Cause of the kernel crash identified; tests pass without reboots |
 | Portable public build | Started | Inputs and licenses pinned, a clean clone builds according to the documentation |

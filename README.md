@@ -31,8 +31,8 @@ Observed on a single test phone by 29 November 2026. It confirms individual func
 |:-:|---|---|
 | ✅ | Boot to Lomiri | all hardware ready about 65 s after power-on |
 | ✅ | Screen, touch, auto-rotation |  |
-| ✅ | Calls, SMS, mobile data (LTE) | ⚠️ modem settings are not kept across reboots |
-| ✅ | Speakers and microphone | calls with and without speakerphone |
+| ✅ | Calls, SMS, mobile data (LTE) | work after every reboot |
+| ✅ | Speakers and microphone | calls work both on the earpiece and on speakerphone |
 | ✅ | Photo, video with sound, flashlight | main and front cameras |
 | ✅ | Wi-Fi, USB ADB | HTTPS over IPv4 tested |
 | ✅ | Bluetooth | pairing, audio to headphones |

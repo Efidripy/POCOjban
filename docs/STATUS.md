@@ -22,7 +22,7 @@ Date: **29.11.2026**. The checks below apply to one test POCO M5s `2207117BPG`. 
 | Bluetooth | Partially confirmed | Adapter at boot, pairing, audio to headphones. Headset microphone and reconnection not tested. |
 | GPS | Partially confirmed | On an open terrace the app receives positions, and the map located the house. There may be no fix indoors. Time to fix and movement have not been tested. |
 | Cameras | Partially confirmed | Photos with the main and front cameras, video with sound, flashlight. Recording starts after a delay of about 1,2 s; the wide-angle lens does not work. |
-| Modem, calls, SMS, mobile internet | Partially confirmed | LTE registration, incoming and outgoing calls, SMS, mobile internet. Works on copies of factory partitions in memory: modem settings do not persist. MMS not tested. |
+| Modem, calls, SMS, mobile internet | Partially confirmed | LTE registration, incoming and outgoing calls, SMS, mobile internet. Works after every reboot. The modem gets a fresh in-memory copy of its factory data; the originals are not changed, and what the modem writes itself is lost at reboot. MMS not tested. |
 | Application startup | Started | Store apps and the calculator hung before the first frame; the cause was found and fixed, and the owner confirmed that they open; delays have not yet been measured. |
 | VPN / TUN | Started, known defect | Dual-stack TUN caused crashes and reboots. The IPv4 workaround is not a kernel fix. |
 

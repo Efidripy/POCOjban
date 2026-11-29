@@ -54,7 +54,7 @@ One test phone, 29.11.2026: removal, reinstallation over an already configured b
 ## What can go wrong
 
 - Spontaneous reboots have occurred; the cause is not always known.
-- The modem operates on copies of factory partitions in memory: network settings do not persist between reboots. If the real partitions are writable, the modem script will refuse to start.
+- The modem operates on copies of factory partitions in memory: the originals are not changed, and what the modem writes itself is lost at reboot. Calls, SMS and mobile data still work after every reboot. If the real partitions are writable, the modem script will refuse to start.
 - A different kernel and vendor version: scripts with binary patches will skip their part, and the rest is not guaranteed.
 
 ## Help with development

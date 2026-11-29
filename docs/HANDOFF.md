@@ -12,7 +12,7 @@ Bring Ubuntu Touch on the POCO M5s `2207117BPG` to the point of being a reliable
 
 - Lomiri, touch, USB ADB, an ext4 profile, Wi-Fi and HTTPS over IPv4 work.
 - Sound, calls, SMS, mobile data, sensors, battery, Bluetooth, GPS, cameras with video and the flashlight are (partially) confirmed: [how and why](HARDWARE.md).
-- The modem runs on in-memory copies of the factory partitions: settings are not kept. MMS is not tested.
+- The modem runs on in-memory copies of the factory partitions: what it writes itself is lost at reboot; calls, SMS and data still work. MMS is not tested.
 - There were unexplained reboots; some apps are slow, and a dual-stack TUN triggers a kernel defect.
 - A full backup has been taken and verified on PC; restoration on the phone has not been accepted.
 

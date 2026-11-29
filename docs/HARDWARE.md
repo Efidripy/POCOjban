@@ -23,7 +23,7 @@ Everything described below is applied after boot, without reflashing: separate s
 
 **Result:** both speakers and microphone capture were confirmed by measurement; the owner heard video audio. **Crackling** turned out not to be hardware: it was absent under Android. Ubuntu Touch played through small-buffer outputs, while the large-buffer output (deep buffer, used by Android for music and video) was disabled when PulseAudio started. Microphone measurement: 11–42 dropouts in 3 seconds on the old outputs, none on deep buffer. The audio module now loads directly, deep buffer is selected by default, and the owner confirmed it by listening. Increasing CPU frequency only reduced the crackling and was removed. Programs that select an old output themselves may click.
 
-**Calls:** confirmed with and without speakerphone. **Not tested:** headset. Speaker processing differs from stock.
+**Calls:** work both on the earpiece and on speakerphone. **Not tested:** headset. Speaker processing differs from stock.
 
 ## Sensors
 
@@ -111,7 +111,7 @@ Compass, GPSTool, and calculator started but showed nothing. A confined applicat
 
 ## What we do not touch
 
-NV partitions containing IMEI and calibrations, the preloader, and the bootloader lock state. Mobile service needs to write to NVRAM storage, so the modem runs on in-memory copies of these partitions: the partitions themselves stay read-only, and modem settings do not survive a reboot.
+NV partitions containing IMEI and calibrations, the preloader, and the bootloader lock state. Mobile service needs to write to NVRAM storage, so the modem runs on in-memory copies of these partitions: the partitions themselves stay read-only, and what the modem writes itself is lost at reboot (calls, SMS and data still work).
 
 ## Cost of the solutions
 
